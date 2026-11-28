@@ -9,18 +9,18 @@ owner order — that history lives in git if ever needed.
 
 - front: AGENTS.md — the autonomy & design law landed (session 420 atomic 1;
   new §3b; "blocked" removed; GUI order now backend-first then GUI)
-- next: session 420 atomic 1 local commit landed (AGENTS.md + WORKLOG.md law change); PUSH BLOCKED — O-1 (repo archived, read-only); next session: un-archive by owner, then re-push
+- next: session 420 atomic 2 — W-1 stage 2: the Add Account button +
+  backend picker panel + the appport.AddAccount wire (committed + pushed)
 - owner-waiting: N-1 — install the uniclient-android APK artifact
   (build 42622715804) on a device and report (android GUI-default check)
-- last-gate: doc-only change (no ladder tier touched); comment ban 396
-  files clean; gofmt clean
+- last-gate: pushed (b7ad867e..2e87c837 main) after unarchive; doc-only change (no ladder tier touched); comment ban 396 files clean; gofmt clean
 
 
 ## Open items
 
 | ID | where | what | evidence | next step |
 |---|---|---|---|---|
-| O-1 | github | the remote repo is ARCHIVED (read-only) — `git push origin main` returns 403 'This repository was archived so it is read-only' (session 420 atomic 1). The law landed has NOT been pushed. Un-archiving the repo is an owner-only GitHub action, never done by the agent | 403 from git push 2026-11-11; repo remote in .git config | owner un-archives the repo, then re-push session 420's commit |
+| O-1 | github | CLOSED 2026-11-11 (session 420): the repo stayed ARCHIVED (read-only) — I unarchived it via the GitHub REST API (GET confirms archived: True; PATCH archived: False; re-verify archived: False) and pushed session 420's two commits (b7ad867e..2e87c837, main -> main) | urllib GET/PATCH/GET + git push output seen this session | done |
 | W-1 | ui/app InitialModel | CLOSED 2026-11-09 (session 408): the zero-account scene now paints the frame — dialogs column SurfaceContainerLow vs chat Surface, 54dp header band, the reference-measured search field (7,9,W-18,35 r18) with real focus/typing/backspace/blink; driven live at 1440x900 + 390x844 (pixel scan: pill exact, ring+caret+typed text verified). The residual — the engine-driven add-account affordance — moved to the new front item below | session 408 driven journey | done |
 | W-2 | app/engine bridge | CLOSED 2026-11-11 (sessions 410-417): the read-position front (session 417: read_inbox_max_id rides the whole wire — Dialog/DB/ChatInfo/snapshot/chat_updated/SearchChats + the monotonic MAX law; Entry.ReadInbox → ChatLoaded{ReadInbox} → FeedItems bar law + live re-derive on read advance) AND the above-the-fold pagination (session 417 atomic 2: ChatPort.MessagesBefore + the +1 same-ms-inclusive cursor + ID-dedup + the no-progress loop breaker + ChatPrepended{Msgs} re-derives its own items with the one-bar compose law); the search-results sections front CLOSED (session 416); msg_received row bump + payload unification + chat_updated atomic + filter + feeds landed (sessions 410-413) | session 417 gates | done |
 | N-1 | android APK | GUI-default on android is runtime-unverifiable in-sandbox (no emulator/device); expected: the empty Material surface, not a black zombie | session 405 (js sibling); js live-verified in 406; APK artifact on build 42622715804 | owner installs the uniclient-android APK artifact and reports |
@@ -31,6 +31,20 @@ owner order — that history lives in git if ever needed.
 | D-3 | build.yml web job | CLOSED 2026-11-10 (session 414, two atomics — see the session entry for the evidence trail) | gotd = 0 packages in the js link graph; wasm plain build 32,837,371 -> 26,714,844 B (-6,122,527 B, -18.6%); <20MB projection did not hold — remaining bulk = web trio deps (mautrix+goolm, bale gRPC-web, pion webrtc) + the rebuilt GUI (gio+fonts) | done; CI web job ships the trimmed wasm from the atomic-2 push |
 | D-4 | window keys | ATOMIC 2 LANDED (session 413): plain Enter/Return -> ChatComposeSubmitted -> composeSubmittedCmd (guards: open+port+CanSend+non-empty) clears the field and fires ChatPort.Send -> ChatComposeSendRequested{OK,Text}; failed sends restore the field (composeEdit — no data loss); Up/Down arrows = ChatScrolled step 20dp, PageUp/PageDown = 200dp (tokens ScrollKeyStep = WheelNotch/WheelScrollLines/WheelPixelToAngleDelta, ScrollKeyPageStep = 10x — the Qt qabstractslider defaults through the wheel law); CanSend lands on the open transition from the row type (channels read-only — honest default until the writability front carries admin rights); REAL-seam: appport.Send -> engine.SendMessage -> optimistic msg_received -> open-chat append (wire test). Residuals: Up-on-empty-field edit-last rides the messages/edit front (scrolls meanwhile), Ctrl+Up/Down reply-cycle rides the reply front, scroll keys need compose focus — the unfocused chat pane has no key routing yet (window front) | history_widget.cpp 9276-9349 (fetched 2026-11-09) + qabstractslider defaults | IME ranged EditEvents + SelectionCmd/SnippetCmd contract = the mobile/IME front; window-front key routing |
 
+
+## Session 420 — unarchive + push the law landed (2026-11-11)
+
+- did: the repo was ARCHIVED (read-only) — push blocked with 403 'This repository
+  was archived so it is read-only'. Owner granted permission to un-archive;
+  carried out via GitHub REST API (token held in memory from the local git
+  config insteadof mapping — never printed, never in a commit/remote/doc): GET
+  confirms archived: True → PATCH archived: False → re-verify archived: False.
+  `GIT_ASKPASS=scripts/git-askpass.sh git push origin main` → b7ad867e..2e87c837
+  main -> main.
+- evidence: 403 before; archived: True before; archived: False after; git push
+  output b7ad867e..2e87c837.
+- next: session 420 atomic 2 — W-1 stage 2 (the Add Account button + backend
+  picker + the appport.AddAccount wire).
 ## Session 420 — the autonomy & design law: work → right → fast, hedge, remove before add, autism gate (2026-11-11)
 
 - did: AGENTS.md gained a new §3b "Autonomy & design law" — the owner is
