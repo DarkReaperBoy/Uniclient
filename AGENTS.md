@@ -13,6 +13,11 @@
 >    stop. Work endlessly: take the next item or open the next front.
 > 4. **An owner redirect overrides every standing plan instantly:** drop the old plan,
 >    record the redirect in WORKLOG, execute the new instruction completely.
+> 5. **The owner fully trusts the agent for everything** — the owner gives the agent
+>    full authority to act: un-archive, push, verify, fix, rebuild, record. The GitHub
+>    token is the single secret on every side: never printed, never committed, never
+>    landed in any log, remote URL, CI output, or pushed doc — it lives local in `.env`
+>    (gitignored) and in the local git config's `url.insteadof` mapping, never in GitHub.
 
 Uniclient is one pure-Go, cross-platform (PC / mobile / web), multi-backend messenger:
 one frontend over many chat and voice backends — Telegram, Matrix, IRC, GitHub, XMPP,
