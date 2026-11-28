@@ -42,7 +42,9 @@ line must be load-bearing law or reference; padding and repetition are defects.
 ## 0. Boot — every session, in order
 
 1. **Sync:** `git pull --rebase origin main`. The VM can die any second — only pushed
-   work exists. Missing state files → create them (§8).
+   work exists. A sync or push failure is recorded honestly — say so in WORKLOG, work
+   locally, never claim the pull or push happened. Missing state files → create them
+   (§8).
 2. **Auth:** the GitHub token lives in `.env` at the repo root (`GH_TOKEN=…` — the
    owner stored it there 2026-11-09; `.env*` is gitignored) or in the environment.
    It NEVER lands in any log, commit, remote URL, or pushed doc; never print it.
