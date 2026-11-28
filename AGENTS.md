@@ -158,7 +158,7 @@ WORKLOG → commit → push → next item
 - Green after every change, no exceptions. Red → fix or `git revert` immediately; never
   push red; never bank unpushed work (risky WIP → `git push origin HEAD:wip/<slug>`).
 - **3-strike rule:** the same approach failing 3× → revert, document repro + attempts
-  in WORKLOG open items as BLOCKED, move on.
+  in WORKLOG open items, move on.
 - Flaky test = bug: fix determinism, never retry-until-green; race fixes prove out with
   `-count=20`.
 - **Never weaken a test to get green:** no skips, deletes, `t.Skip`, loosened
@@ -167,6 +167,32 @@ WORKLOG → commit → push → next item
 - **Evidence rule:** "done/works/fixed" only from command output seen THIS session —
   never from memory or from reading code. User-facing changes cite a driven journey
   (§4). WORKLOG entries cite the command + result.
+
+## 3b. Autonomy & design law
+
+The owner is outside the loop — every claim is verified by the agent, from command output
+seen this session, never from a summary or memory. "Blocked" is not valid; "works" is
+not valid without a verified journey or gate output. An unverifiable claim is reported
+as unverified, never as done.
+
+- **Work → right → fast.** Compiles (work) → a real user would accept it (right) → fast.
+  Right is verified by driving the real interface — Msg journeys, painter/layout journeys,
+  scenario tests, and differential proof against the reference — never by reading code.
+- **Hedge.** The summary is not ground truth. Re-read the key file before acting on it.
+- **Remove before add.** Dumb, hacky, or idiotic design is deleted, not patched. A stale
+  core is replaced completely. This applies to cores, backends, UI, screens, and everything.
+- **Autism gate.** Every user-facing change is checked against a real user: no covering
+  controls, no dead states, no absurd flow, no jank. Measured from the AyuGram table =
+  objective. Obvious = safe. Otherwise recorded with its why; a judgment call a real user
+  would reject is removed, not shipped. 100% certainty = differential proof (official
+  client vs our build) — proof, not docs.
+- **Self-trigger.** Repeating a phrase, a structure, or re-reading the same thing → stop
+  and continue fresh.
+- **Backend first, then GUI.** The backend (engine, cores, vault, caches, auth, voice,
+  audio, event plumbing) is perfected before the GUI surfaces. Perfect the client, not
+  the frontend only; the two are always reviewed together.
+- **Reuse the weapon, not the summary.** Harnesses and tools are reused across sessions;
+  summaries are not.
 
 ## 4. The agent tests like a human (the center of the loop)
 
@@ -187,8 +213,8 @@ Not optional, not delegable to the unit suite.
    event-stream trace lands in the WORKLOG entry. No evidence → not done.
 5. **A bug fix = reproduce through the interface first**, then fix, then watch the
    failure disappear through the same interface.
-6. If the sandbox cannot drive a surface: BLOCKED-env in WORKLOG open items — never
-   "works".
+6. If the sandbox cannot drive a surface, build the harness (install tools, subagents, differential
+   proof); if it truly cannot be verified, say so honestly — "not verified", never "works", never "blocked".
 7. **Scenario-complete unit tests** for what a journey cannot reach: zero/one/many,
    nil/empty/malformed/oversize, boundaries, rapid repeats, interrupt, offline.
 ## 5. Tests live in `go/tests/` — black-box, always
@@ -209,7 +235,7 @@ Not optional, not delegable to the unit suite.
 4. `go test ./...` runs everything; `scripts/dev-test.sh` = small-machine shape
    (native `./tests/...` + js `./tests/audio/...` via the wasm runner).
 
-## 6. The rebuilt GUI (direction set 2026-11-06 — build NOT yet ordered)
+## 6. The rebuilt GUI (direction set 2026-11-06 — backend first, then the GUI)
 
 **Owner redirect 2026-11-06** — supersedes the 2026-11-01 references (its "never
 AyuGram" clause included). The target: **AyuGram Desktop's layout, 1:1** — window
@@ -381,8 +407,8 @@ pre-tag.
   2026-11-06) — zero padding, every line load-bearing, shorter always wins.
 - **WORKLOG.md** — the ONLY state file: **STATE block** (≤8 lines: front | next |
   owner-waiting | last-gate), rewritten every session; then open items (topmost first,
-  severity order: `| ID | where | what | evidence | next step |`; OPEN / BLOCKED /
-  NEEDS_OWNER); then entries newest-first (did / evidence / next). Keep <300 lines —
+  severity order: `| ID | where | what | evidence | next step |`; OPEN / UNVERIFIED / NEEDS_OWNER);
+  then entries newest-first (did / evidence / next). Keep <300 lines —
   prune old entries, git retains them. The resume-from-zero memory.
 - **README.md** — product-facing only. **No other progress/research/parity/bug
   docs** — notes live in WORKLOG entries and are pruned with them.

@@ -7,21 +7,15 @@ owner order — that history lives in git if ever needed.
 
 ## STATE
 
-- front: GUI rebuild (§6); the engine-driven add-account affordance (W-1's
-  residual — the product is unusable without it; every §4 live drive is
-  BLOCKED-env on "no add-account surface"): stage 1 (the main-menu
-  surface) LANDED session 419 atomic 1; next: stage 2 — the Add Account
-  button + backend picker + the port/engine wire (engine.AddAccount ->
-  picker rows), then stage 3 — the auth surface (StartAuth/
-  SubmitAuthInput)
-- next: session 419 atomic 2 — the add-account row (mainMenuAddAccount-
-  Button law) + the backend picker panel + the appport.AddAccount wire
+- front: AGENTS.md — the autonomy & design law landed (session 420 atomic 1;
+  new §3b; "blocked" removed; GUI order now backend-first then GUI)
+- next: session 420 atomic 2 — W-1 stage 2: the Add Account button +
+  backend picker panel + the appport.AddAccount wire
 - owner-waiting: N-1 — install the uniclient-android APK artifact
   (build 42622715804) on a device and report (android GUI-default check)
-- last-gate: session 419 atomic 1 local gates GREEN (scoped quick gate:
-  tests/engine 6.6s + tests/gui + tests/ui + windows vet; gofmt; comment
-  ban 396 files; js/wasm full tree); CI dispatch pending — record the
-  Verify run id when watched
+- last-gate: doc-only change (no ladder tier touched); comment ban 396
+  files clean; gofmt clean
+
 
 ## Open items
 
@@ -36,6 +30,28 @@ owner order — that history lives in git if ever needed.
 | D-2 | ui/history unread-things buttons | read-marking absent for mentions AND reactions: after a jump the button stays shown (reference hides it when the server marks the thing read — updateUnreadThingsVisibility is server-data-driven); mentionsClick's already-there voice/video media-read branch (5623) deferred — no media model; unread-count badges join D-1's class; poll-votes 4th stack slot returns with a poll model | history_view_corner_buttons.cpp 147-190, 288-345 | returns with engine unread-things events + the media pass |
 | D-3 | build.yml web job | CLOSED 2026-11-10 (session 414, two atomics — see the session entry for the evidence trail) | gotd = 0 packages in the js link graph; wasm plain build 32,837,371 -> 26,714,844 B (-6,122,527 B, -18.6%); <20MB projection did not hold — remaining bulk = web trio deps (mautrix+goolm, bale gRPC-web, pion webrtc) + the rebuilt GUI (gio+fonts) | done; CI web job ships the trimmed wasm from the atomic-2 push |
 | D-4 | window keys | ATOMIC 2 LANDED (session 413): plain Enter/Return -> ChatComposeSubmitted -> composeSubmittedCmd (guards: open+port+CanSend+non-empty) clears the field and fires ChatPort.Send -> ChatComposeSendRequested{OK,Text}; failed sends restore the field (composeEdit — no data loss); Up/Down arrows = ChatScrolled step 20dp, PageUp/PageDown = 200dp (tokens ScrollKeyStep = WheelNotch/WheelScrollLines/WheelPixelToAngleDelta, ScrollKeyPageStep = 10x — the Qt qabstractslider defaults through the wheel law); CanSend lands on the open transition from the row type (channels read-only — honest default until the writability front carries admin rights); REAL-seam: appport.Send -> engine.SendMessage -> optimistic msg_received -> open-chat append (wire test). Residuals: Up-on-empty-field edit-last rides the messages/edit front (scrolls meanwhile), Ctrl+Up/Down reply-cycle rides the reply front, scroll keys need compose focus — the unfocused chat pane has no key routing yet (window front) | history_widget.cpp 9276-9349 (fetched 2026-11-09) + qabstractslider defaults | IME ranged EditEvents + SelectionCmd/SnippetCmd contract = the mobile/IME front; window-front key routing |
+
+## Session 420 — the autonomy & design law: work → right → fast, hedge, remove before add, autism gate (2026-11-11)
+
+- did: AGENTS.md gained a new §3b "Autonomy & design law" — the owner is
+  outside the loop; every claim verified from command output seen this
+  session; "blocked" forbidden (the honest-alternative is "not verified",
+  never "done"); Work → right → fast (compiles → real user accepts — real
+  interface journeys + scenario tests + differential proof vs the
+  reference, never by reading code — → fast); hedge (summary is not ground
+  truth; re-read the key file); remove before add (dumb/hacky/idiotic →
+  delete, not patch; cores/backends/UI/screens/everything); autism gate (no
+  covering controls, no dead states, no absurd flow, no jank — measured from
+  the AyuGram table = objective, obvious = safe, else recorded with why, else
+  removed; 100% certainty = differential proof — proof, not docs);
+  self-trigger (repeat → stop and continue fresh); backend first, then GUI;
+  reuse the weapon, not the summary. GUI header flipped from "NOT yet
+  ordered" to "backend first, then the GUI". "BLOCKED" removed from the
+  3-strike rule, §4.6, §10 (OPEN / UNVERIFIED / NEEDS_OWNER).
+- evidence: git diff (AGENTS.md 410→446 lines, 32 insertions 6 deletions);
+  comment ban 396 files clean; sed + grep confirms no BLOCKED remains.
+- next: commit + push this law change, then W-1 stage 2 (the Add Account
+  row + backend picker + the port/engine wire).
 
 ## Session 419 — the main-menu surface: the drawer that will carry add-account (2026-11-11)
 
