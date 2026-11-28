@@ -9,8 +9,7 @@ owner order — that history lives in git if ever needed.
 
 - front: AGENTS.md — the autonomy & design law landed (session 420 atomic 1;
   new §3b; "blocked" removed; GUI order now backend-first then GUI)
-- next: session 420 atomic 2 — W-1 stage 2: the Add Account button +
-  backend picker panel + the appport.AddAccount wire
+- next: session 420 atomic 1 local commit landed (AGENTS.md + WORKLOG.md law change); PUSH BLOCKED — O-1 (repo archived, read-only); next session: un-archive by owner, then re-push
 - owner-waiting: N-1 — install the uniclient-android APK artifact
   (build 42622715804) on a device and report (android GUI-default check)
 - last-gate: doc-only change (no ladder tier touched); comment ban 396
@@ -21,6 +20,7 @@ owner order — that history lives in git if ever needed.
 
 | ID | where | what | evidence | next step |
 |---|---|---|---|---|
+| O-1 | github | the remote repo is ARCHIVED (read-only) — `git push origin main` returns 403 'This repository was archived so it is read-only' (session 420 atomic 1). The law landed has NOT been pushed. Un-archiving the repo is an owner-only GitHub action, never done by the agent | 403 from git push 2026-11-11; repo remote in .git config | owner un-archives the repo, then re-push session 420's commit |
 | W-1 | ui/app InitialModel | CLOSED 2026-11-09 (session 408): the zero-account scene now paints the frame — dialogs column SurfaceContainerLow vs chat Surface, 54dp header band, the reference-measured search field (7,9,W-18,35 r18) with real focus/typing/backspace/blink; driven live at 1440x900 + 390x844 (pixel scan: pill exact, ring+caret+typed text verified). The residual — the engine-driven add-account affordance — moved to the new front item below | session 408 driven journey | done |
 | W-2 | app/engine bridge | CLOSED 2026-11-11 (sessions 410-417): the read-position front (session 417: read_inbox_max_id rides the whole wire — Dialog/DB/ChatInfo/snapshot/chat_updated/SearchChats + the monotonic MAX law; Entry.ReadInbox → ChatLoaded{ReadInbox} → FeedItems bar law + live re-derive on read advance) AND the above-the-fold pagination (session 417 atomic 2: ChatPort.MessagesBefore + the +1 same-ms-inclusive cursor + ID-dedup + the no-progress loop breaker + ChatPrepended{Msgs} re-derives its own items with the one-bar compose law); the search-results sections front CLOSED (session 416); msg_received row bump + payload unification + chat_updated atomic + filter + feeds landed (sessions 410-413) | session 417 gates | done |
 | N-1 | android APK | GUI-default on android is runtime-unverifiable in-sandbox (no emulator/device); expected: the empty Material surface, not a black zombie | session 405 (js sibling); js live-verified in 406; APK artifact on build 42622715804 | owner installs the uniclient-android APK artifact and reports |
