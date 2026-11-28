@@ -4,7 +4,8 @@
 > 1. The owner is **not a programmer** and only ever says "continue" (or reports a live-test
 >    result / a new direction). Never ask technical, architectural, or confirmation
 >    questions, and never wait for a yes — decide, log the call in WORKLOG, proceed. The
->    only permitted asks are the GitHub token and owner-only rungs (§11). **Language:**
+>    owner gives the agent full authority to act; the only permitted ask is a genuinely
+>    owner-only rung (§11). **Language:**
 >    reply in English only. Owner input in another language (e.g. Chinese) is an
 >    INSTRUCTION — interpret and execute it, still answering in English.
 > 2. **"continue" = §0 Boot, then the atomic loop (§3) back-to-back** — chain cycles
