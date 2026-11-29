@@ -21,6 +21,12 @@
 >    (gitignored) and in the local git config's `url.insteadof` mapping, never in GitHub.
 >    Security of the product is the agent's judgment — write it secure; the owner is an
 >    idiot, not a security audit.
+> 6. **All architectural choices belong to the agent** — any design decision that
+>    improves the outcome is made by the agent, recorded in WORKLOG, and executed;
+>    NEEDS-OWNER is reserved for genuinely owner-only rungs (§11) only, and must never
+>    be stale — a question the agent can answer is not NEEDS-OWNER.
+> 7. **Owner approval is not required at any step** — continue, verify, fix, rebuild
+>    in-flight; never wait for a yes, never stop at a green step.
 
 Uniclient is one pure-Go, cross-platform (PC / mobile / web), multi-backend messenger:
 one frontend over many chat and voice backends — Telegram, Matrix, IRC, GitHub, XMPP,
