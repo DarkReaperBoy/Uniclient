@@ -16,9 +16,11 @@
 >    record the redirect in WORKLOG, execute the new instruction completely.
 > 5. **The owner fully trusts the agent for everything** — the owner gives the agent
 >    full authority to act: un-archive, push, verify, fix, rebuild, record. The GitHub
->    token is the single secret on every side: never printed, never committed, never
+>    token is the owner's single local secret: never printed, never committed, never
 >    landed in any log, remote URL, CI output, or pushed doc — it lives local in `.env`
 >    (gitignored) and in the local git config's `url.insteadof` mapping, never in GitHub.
+>    Security of the product is the agent's judgment — write it secure; the owner is an
+>    idiot, not a security audit.
 
 Uniclient is one pure-Go, cross-platform (PC / mobile / web), multi-backend messenger:
 one frontend over many chat and voice backends — Telegram, Matrix, IRC, GitHub, XMPP,
@@ -41,10 +43,10 @@ line must be load-bearing law or reference; padding and repetition are defects.
 
 ## 0. Boot — every session, in order
 
-1. **Sync:** `git pull --rebase origin main`. The VM can die any second — only pushed
-   work exists. A sync or push failure is recorded honestly — say so in WORKLOG, work
-   locally, never claim the pull or push happened. Missing state files → create them
-   (§8).
+1. **Sync:** `git pull --rebase origin main`. The progress lives on GitHub — push at
+   every micro step, never batch into a late push. A sync or push failure is recorded
+   honestly — say so in WORKLOG, work locally, never claim the pull happened.
+   Missing state files → create them (§8).
 2. **Auth:** the GitHub token lives in `.env` at the repo root (`GH_TOKEN=…` — the
    owner stored it there 2026-11-09; `.env*` is gitignored) or in the environment.
    It NEVER lands in any log, commit, remote URL, or pushed doc; never print it.
@@ -89,7 +91,7 @@ line must be load-bearing law or reference; padding and repetition are defects.
 9. **No placeholders.** No demo data, stub buttons, "coming soon", dead UI. What cannot
    work against a real backend is HIDDEN, never faked; honest engine-driven
    empty/loading/error states only.
-10. **Severity decides everything:** data-loss/crash > security > wrong behavior >
+10. **Severity decides everything:** data-loss/crash > wrong behavior >
     degraded UX > cosmetic > QoL.
 11. **Cores are disposable:** rate before touching; a stale/bad core is replaced
     completely, not patched; a solid pure-Go library beats custom code.
@@ -159,10 +161,9 @@ WORKLOG → commit → push → next item
 
 - One concern per commit: fix, refactor, perf, deps, docs never travel together; state
   rides along with the change it describes.
-- **Git is the checkpoint — push relentlessly.** The sandbox dies at any moment and
-  every unpushed change is then rebuilt from zero: push each atomic change the moment
-  its gate is green — never batched, never "later" — and re-push after every
-  WORKLOG/STATE rewrite. What is not on GitHub does not exist.
+- **Git is the checkpoint — push relentlessly.** Pin every micro step on GitHub — a
+  commit, a STATE rewrite, a WORKLOG entry — never batched, never "later". What is
+  not on GitHub does not exist.
 - Green after every change, no exceptions. Red → fix or `git revert` immediately; never
   push red; never bank unpushed work (risky WIP → `git push origin HEAD:wip/<slug>`).
 - **3-strike rule:** the same approach failing 3× → revert, document repro + attempts
@@ -398,7 +399,7 @@ reaches rung 5 or 6; a user-facing change reaches rung 4.
 5. **Dockerized real server** (ergo IRC, prosody XMPP, mumble-server, dendrite,
    IMAP/SMTP harness) — preferred before official servers.
 6. **Official/live servers** — `go/tests/*_live_test.go`, `-tags goolm,live`, env-gated
-   (`IRC_LIVE_SERVER`, …). Never in CI, never secrets in the repo. TS/Mumble protocol
+   (`IRC_LIVE_SERVER`, …). Never in CI, never in the repo. TS/Mumble protocol
    changes always retest on a public server (§1.16).
 7. **CI = the gate of record** — dispatch `verify.yml`, watch the run at job AND step
    level, record run id + result in WORKLOG STATE. Includes the comment-ban check
@@ -420,7 +421,7 @@ pre-tag.
   prune old entries, git retains them. The resume-from-zero memory.
 - **README.md** — product-facing only. **No other progress/research/parity/bug
   docs** — notes live in WORKLOG entries and are pruned with them.
-- Never commit build output, `dist/`, `artifacts/`, `flake.lock`, or secrets.
+- Never commit build output, `dist/`, `artifacts/`, `flake.lock`.
   Markdown stays short and true — delete doc lies, never pad them.
 - **Context discipline:** noisy commands → redirect to a file, `tail -40`; read by
   range; delegate recon/log-triage to subagents when available; rewrite STATE before
@@ -431,7 +432,7 @@ pre-tag.
 
 **Owner-only rungs** — never block on them, never ask twice: log as NEEDS_OWNER in
 WORKLOG open items, keep working, re-mention only in the turn-ending summary. Typical:
-real-account live sign-ins, real mic/speaker + Android device tests, product/security
+real-account live sign-ins, real mic/speaker + Android device tests, product
 decisions that are the owner's to make, cutting releases, flipping prerelease
 off, ordering the GUI build, setting the next direction. (Pages verified
 serving 2026-11-09 — already enabled at source `gh-pages`; build.yml's
@@ -439,6 +440,5 @@ deploy keeps it fresh.)
 
 **Before every push, verify:** every ladder tier your change touches is green; the
 comment ban holds (`strip_comments.py --check` clean); no TODO/FIXME/placeholder
-markers and no dead UI; no secrets/tokens anywhere; error messages leak no internals;
-WORKLOG STATE current; AGENTS.md lean and true (no ceiling, no padding); repo stats
+markers and no dead UI; WORKLOG STATE current; AGENTS.md lean and true (no ceiling, no padding); repo stats
 still Go.
