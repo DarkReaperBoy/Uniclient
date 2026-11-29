@@ -58,8 +58,9 @@ line must be load-bearing law or reference; padding and repetition are defects.
    It NEVER lands in any log, commit, remote URL, or pushed doc; never print it.
    Push: `GIT_ASKPASS=scripts/git-askpass.sh git push origin main` (the helper
    sources `.env`). Never force-push `main`.
-3. **Load state:** WORKLOG.md — STATE block, newest entry, open items. The only state
-   file there is.
+3. **Load state:** WORKLOG.md — read only the STATE block + the open-item table +
+   the CURRENT front's newest entry (not the whole file; git holds the archive).
+   The only state file there is.
 4. **Pick the next item, in order:** (1) owner-reported (enters open items on top);
    (2) red gate — failing §7 tier or broken build, fix before everything; (3) topmost
    open item (severity order, §1.10); (4) the current front.
@@ -423,8 +424,10 @@ pre-tag.
 - **WORKLOG.md** — the ONLY state file: **STATE block** (≤8 lines: front | next |
   owner-waiting | last-gate), rewritten every session; then open items (topmost first,
   severity order: `| ID | where | what | evidence | next step |`; OPEN / UNVERIFIED / NEEDS_OWNER);
-  then entries newest-first (did / evidence / next). Keep <300 lines —
-  prune old entries, git retains them. The resume-from-zero memory.
+  then the entries newest-first (did / evidence / next). Keep <300 lines — prune old
+  entries, git retains them. The resume-from-zero memory.
+  **Boot reads only the STATE + open-item table + the CURRENT front's newest entry** —
+  never the whole file; the entry history is git's archive, not the agent's context.
 - **README.md** — product-facing only. **No other progress/research/parity/bug
   docs** — notes live in WORKLOG entries and are pruned with them.
 - Never commit build output, `dist/`, `artifacts/`, `flake.lock`.
