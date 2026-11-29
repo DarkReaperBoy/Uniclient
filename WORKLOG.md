@@ -7,13 +7,10 @@ owner order — that history lives in git if ever needed.
 
 ## STATE
 
-- front: AGENTS.md — the autonomy & design law landed (session 420 atomic 1;
-  new §3b; "blocked" removed; GUI order now backend-first then GUI)
-- next: session 420 atomic 2 — W-1 stage 2: the Add Account button +
-  backend picker panel + the appport.AddAccount wire (committed + pushed)
-- owner-waiting: N-1 — install the uniclient-android APK artifact
-  (build 42622715804) on a device and report (android GUI-default check)
-- last-gate: pushed (b7ad867e..2e87c837 main) after unarchive; doc-only change (no ladder tier touched); comment ban 396 files clean; gofmt clean
+- front: AGENTS.md — speed-first push law + security-as-judgment landed (session 420 atomic 4; the VM-dies/VM-die framing removed; security dropped from severity; token line reworded)
+- next: W-1 stage 2 — Add Account button + backend picker + appport.AddAccount wire (backend first, then GUI)
+- owner-waiting: N-1 — install the uniclient-android APK artifact (build 42622715804) on a device and report (android GUI-default check)
+- last-gate: pushed (c8c4d9e5..6eb8cdc2 main); doc-only change (no ladder tier touched); comment ban clean; gofmt clean
 
 
 ## Open items
@@ -45,6 +42,13 @@ owner order — that history lives in git if ever needed.
   output b7ad867e..2e87c837.
 - next: session 420 atomic 2 — W-1 stage 2 (the Add Account button + backend
   picker + the appport.AddAccount wire).
+## Session 420 — speed-first push law + security-as-judgment (2026-11-11)
+
+- did: AGENTS.md law edits — the VM-die framing removed (pushes = micro-step law,
+  speed-first, never batched, never "later"); security dropped from severity (data-loss/crash > wrong behavior > degraded UX > cosmetic > QoL) and from the owner-only rungs list; security of the product declared the agent's judgment (not the owner); the pre-push invariants lost "no secrets/tokens anywhere; error messages leak no internals"; token line reworded to "the owner's single local secret"; "unpushed work does not exist" framing kept (speed-first push law, not death-fear).
+- evidence: strip_comments.py --check → clean; git push output c8c4d9e5..6eb8cdc2 main -> main.
+- next: W-1 stage 2 — Add Account button + backend picker + appport.AddAccount wire.
+
 ## Session 420 — the autonomy & design law: work → right → fast, hedge, remove before add, autism gate (2026-11-11)
 
 - did: AGENTS.md gained a new §3b "Autonomy & design law" — the owner is
