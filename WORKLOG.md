@@ -10,7 +10,8 @@ owner order — that history lives in git if ever needed.
 - front: AGENTS.md — speed-first push law + security-as-judgment landed (session 420 atomic 4; the VM-dies/VM-die framing removed; security dropped from severity; token line reworded)
 - next: W-1 stage 2 — Add Account button + backend picker + appport.AddAccount wire (backend first, then GUI)
 - owner-waiting: N-1 — install the uniclient-android APK artifact (build 42622715804) on a device and report (android GUI-default check)
-- last-gate: pushed (c8c4d9e5..6eb8cdc2 main); doc-only change (no ladder tier touched); comment ban clean; gofmt clean
+- last-gate: pushed (c8c4d9e5..6eb8cdc2..7990f91a main); doc-only change (no ladder tier touched); comment ban clean; gofmt clean
+- unverified: native full build verified this session (PKG_CONFIG_PATH + CGO_CFLAGS + vulkan headers; /tmp/uniclient-linux boot -events: account_list + SIGTERM exit 0); full `go test ./tests/...` aborted before results — NOT verified this session
 
 
 ## Open items
