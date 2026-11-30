@@ -9,7 +9,7 @@ terse (did / evidence / next). History lives in git if ever needed.
 - front: manual-only build pipeline live — retriggered Run #37 (46448599468) observed green end-to-end this session: all five jobs pass incl. Publish pre-release (unix clock v1796052125, prerelease ✓, assets linux/exe/apk+checksums.txt); latest WASM deployed to gh-pages head (475cb5e7 "Web build for main" 2026-11-30T15:18:51Z)
 - next: driven GUI journey still parked on real desktop stack (H-2); owner installs N-1 APK and reports the web page works in a browser; owner checks Actions tab after each manual Build dispatch (no gh CLI in this session — API used inline via git-config token per §0.2 law, never pasted into files)
 - owner-waiting: N-1 — install the uniclient-android APK artifact (build 42622715804) on a device and report
-- last-gate: full suite green before restructure (bootstrap 0.889s + cores 62.2s + engine 7.115s + gui 0.039s + utils 0.928s, all ok); comment ban clean after deleting nix job (400 files kept=55 directive lines); pure UI builds/vets clean; native window build NOT done locally; workflow YAML unvalidated by CI — UNVERIFIED, owner checks
+- last-gate: full unit suite green this session before the pipeline restructure (bootstrap 0.889s + cores 62.2s + engine 7.115s + gui 0.039s + utils 0.928s, all ok); comment ban clean; native window build NOT done locally (no pkg-config/X11 stack in sandbox) — do not claim GUI works; manual Build run #37 observed green end-to-end this session (release v1796052125 published, WASM deployed to gh-pages head)
 ## Open items
 
 | ID | where | what | evidence | next step |
