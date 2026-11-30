@@ -440,6 +440,8 @@ pre-tag.
 
 **Nothing is owner-blocked — never ask, never escalate, never say "owner needs this".** No decision may be recorded as blocked on a person who does not exist. If the agent cannot verify something or cannot reach it with what is available, that is tracked honestly in WORKLOG open items (evidence + the tool path being pursued + next step, OPEN / UNVERIFIED status) and worked on across sessions until resolved or until another route exists; meanwhile keep working other fronts. Owner input enters open items on top as an instruction; nothing else defers work.
 
+**Missing capability ⇒ make it yourself.** No standard tool exists for a needed task → build the minimal driver that would do the job (a script in `scripts/`, a Go program, a curl REST pattern using the local git config token — see §0 auth) before declaring blocked or waiting. Never paste secrets into any file kept in repo. Tools already present this session and usable today: go 1.27.4 + nix (no cgo windowing stack), node/npm (broken slim install here), adb (zero devices attached), python3 + jq + curl + git. Missing: no docker/Xvfb/xdotool/screenshot tool, no X11 dev headers, no GUI browser driver (puppeteer/playwright absent), no android device/emulator, npm broken → native-GUI and web-journey legs stay UNVERIFIED until a route exists; the agent keeps them open as roadblocks instead of hiding them.
+
 **Before every push, verify:** every ladder tier your change touches is green; the
 comment ban holds (`strip_comments.py --check` clean); no TODO/FIXME/placeholder
 markers and no dead UI; WORKLOG STATE current; AGENTS.md lean and true (no ceiling, no padding); repo stats
