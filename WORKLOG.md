@@ -22,6 +22,12 @@ terse (did / evidence / next). History lives in git if ever needed.
 | D-2 | ui/history unread-things buttons | read-marking absent for mentions/reactions after a jump (reference hides it server-driven); mentionsClick media-read branch deferred (no media model) | history_view_corner_buttons.cpp 147-190, 288-345 | returns with engine unread-things events + the media pass |
 | D-4 | window keys | Enter/Return submit, Up/Down scroll 20dp, PageUp/Down 200dp landed (session 413 atomic 2); CanSend on open | history_widget.cpp 9276-9349 + qabstractslider defaults | IME EditEvents + SelectionCmd/SnippetCmd = the mobile/IME front; window-front key routing |
 
+## Session 422 — token print/publish split law landed (2026-11-12)
+
+- did: owner redirect — seeing/printing the GitHub token is fine; only publishing/pushing it (commits, docs, logs kept in repo, remote URL, CI output, pushed artifacts) is forbidden. AGENTS.md §0.2 auth rule + §1 rule 5 rewritten accordingly (never printed → may be seen/printed in-session; NEVER committed/pushed/published). The owner will also verify by checking whether CI ran after our pushes.
+- evidence: no command needed beyond the file diff itself; AGENTS.md shows "may be seen and printed in-session ... never committed, never pushed, never published, never pasted into a doc, log file kept in the repo, remote URL, CI output, or pushed artifact" (§0.2 line 59, §1 rule 5 lines 19-21); git push of this WORKLOG entry below.
+- next: W-1 stage 2 tail — driven GUI leg stays parked pending real desktop stack (H-2); owner installs N-1 APK.
+
 ## Session 421 — W-1 stage 2: engine event on add + Add Account affordance (2026-11-11)
 
 - did: engine `AddAccount` now emits an `account_list` event after creation (commit 07326bab — red→green verified in bootstrap suite); then the full GUI surface: new menu drawer footer row (icon + label pinned to MainMenuAccountRowHeight/Footer min height, hover+ripple parity with toggle) opens a centered platform picker card (440dp, Close button, rows from SupportedPlatforms() — native product platforms for desktop builds, web-only set on js via bootstrap factory). New files go/ui/dialogs/addpicker.go + go/ui/app/add_account.go + icons MenuAdd asset + app wiring (Update cases, View projection, MenuPane fields, tick clock extension) and window routing through routeInput AND routeChatInput overlay guard; chatport gains AddAccount(platform string) bool, backed by the engine event path.
