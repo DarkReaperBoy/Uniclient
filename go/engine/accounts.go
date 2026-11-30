@@ -186,6 +186,7 @@ func (e *Engine) AddAccount(platform string, testMode bool) (string, error) {
 	e.accounts[id] = acc
 	e.accountsMu.Unlock()
 
+	e.emitAccountList()
 	return id, nil
 }
 
