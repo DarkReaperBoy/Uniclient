@@ -444,6 +444,8 @@ pre-tag.
 
 **Never assume or name a tool that might not exist — figure out the best one yourself.** For every problem, evaluate what actually exists in this environment from command output seen this session (never from memory or a stale listing), look for an existing project pattern that fits, or build the minimal driver that would do the job — before declaring anything blocked or waiting. Never paste secrets into any file kept in repo. The specific capability situation is never the answer; only the best-fit option is, and it must be verified through the interface being driven (or by direct inspection of its output) rather than named from habit. What cannot be made verifiable today stays tracked as OPEN / UNVERIFIED across sessions with evidence + tool path + next step in WORKLOG open items, not hidden as done.
 
+**Never mark broken as done and never defer into placeholders.** Any journey not verified by real output stays labeled OPEN / UNVERIFIED — never hidden behind "done", "later", "parked" or a stub claim. Broken work is fixed or worked around (own tool, own route, new driver) — if nothing works today it keeps riding the open items with evidence + next path across sessions; silence is not completion. The placeholder ban stands (§1.9): nothing faked, including states that cannot be made to work against a real backend — they are HIDDEN, never shown.
+
 **Before every push, verify:** every ladder tier your change touches is green; the
 comment ban holds (`strip_comments.py --check` clean); no TODO/FIXME/placeholder
 markers and no dead UI; WORKLOG STATE current; AGENTS.md lean and true (no ceiling, no padding); repo stats
