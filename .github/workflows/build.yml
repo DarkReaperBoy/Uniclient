@@ -478,7 +478,10 @@ jobs:
           path: dist
           merge-multiple: true
       - name: Checksums
-        run: cd dist && sha256sum * > checksums.txt && ls -la
+        run: |
+          cd dist
+          sha256sum uniclient-linux-amd64 uniclient-windows-amd64.exe uniclient.apk > checksums.txt
+          cat checksums.txt
       - name: Unix clock tag + git notes
         id: meta
         run: |
@@ -493,7 +496,7 @@ jobs:
             echo 'What you did in git (recent main commits, most recent first):'
             git log --pretty=format:'- [%h] %s (%an · %ar)' -n 20
           } > /tmp/body.md
-          { echo 'body<<B'; cat /tmp/body.md; echo 'B'; } >> "$GITHUB_OUTPUT"
+          { echo 'body<<B'; cat /tmp/body.md; echo ''; echo 'B'; } >> "$GITHUB_OUTPUT"
       - name: Publish pre-release
         uses: softprops/action-gh-release@v2
         with:
