@@ -6,11 +6,10 @@ terse (did / evidence / next). History lives in git if ever needed.
 
 ## STATE
 
-- front: W-1 stage 2 — Add Account affordance landed in two commits; next is the driven GUI journey (Xvfb leg needs a real desktop stack, not available locally)
-- next: re-verify the Msg-sequence flow against the engine event path end-to-end (unit only here); Xvfb/Puppeteer return with the desktop GUI shipped (§6.7); owner installs the APK (N-1)
+- front: W-1 stage 2 — Add Account affordance landed (unit gate fully green incl. cores+engine); next is the driven GUI journey (Xvfb leg needs a real desktop stack, not available locally)
+- next: Xvfb/Puppeteer return with the desktop GUI shipped (§6.7); owner installs the APK (N-1); full `make test` reruns under CI for native build confidence
 - owner-waiting: N-1 — install the uniclient-android APK artifact (build 42622715804) on a device and report
-- last-gate: gui suite green (`go test ./tests/gui/` PASS) + bootstrap suite green; comment ban clean; pure UI builds/vets clean; native build not local — CI handles it
-- unverified: native window build + driven journey NOT done locally (no pkg-config/X11 stack, no libolm headers in sandbox) — do not claim GUI works
+- last-gate: full suite green this session — bootstrap 0.889s + cores 62.2s + engine 7.115s + gui 0.039s + utils 0.928s, all ok (CGO_ENABLED=1 -tags goolm -p 1); comment ban clean; pure UI builds/vets clean; native window build NOT done locally (no pkg-config/X11 stack in sandbox) — do not claim GUI works
 ## Open items
 
 | ID | where | what | evidence | next step |
