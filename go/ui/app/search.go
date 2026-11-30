@@ -37,6 +37,15 @@ type SearchBackspace struct {
 
 func (SearchBackspace) isMsg() {}
 
+type SearchReplace struct {
+	Start int
+	End   int
+	Text  string
+	Now   int
+}
+
+func (SearchReplace) isMsg() {}
+
 type SearchFocusLost struct{}
 
 func (SearchFocusLost) isMsg() {}
@@ -65,6 +74,21 @@ func (m *Model) pressDialogsHeader(msg DialogsHeaderPressed) {
 		return
 	}
 	m.searchBlur()
+}
+
+func (m *Model) searchReplace(msg SearchReplace) {
+	m.nowMs = msg.Now
+	runes := []rune(m.Search.Text)
+	lo, hi := clampRange(msg.Start, msg.End, len(runes))
+	ins := []rune(msg.Text)
+	out := make([]rune, 0, len(runes)-(hi-lo)+len(ins))
+	out = append(out, runes[:lo]...)
+	out = append(out, ins...)
+	out = append(out, runes[hi:]...)
+	m.Search.Text = string(out)
+	m.Search.Cursor = len(string(out[:lo+len(ins)]))
+	m.resetSearchGlobalOnText(msg.Now)
+	m.reprojectDialogRows()
 }
 
 func (m *Model) searchTyped(msg SearchTyped) {

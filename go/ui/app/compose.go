@@ -104,6 +104,15 @@ type ChatComposeSelectAll struct{}
 
 func (ChatComposeSelectAll) isMsg() {}
 
+type ChatComposeReplace struct {
+	Start int
+	End   int
+	Text  string
+	Now   int
+}
+
+func (ChatComposeReplace) isMsg() {}
+
 type ChatComposePressed struct {
 	X     int
 	Y     int
@@ -219,6 +228,42 @@ func (m *Model) composePlaceholderTick(now int) {
 		m.ChatCompose.PlaceholderDegree = m.ChatCompose.PlaceholderFrom +
 			(m.ChatCompose.PlaceholderTo-m.ChatCompose.PlaceholderFrom)*t
 	}
+}
+
+func clampRange(start, end, n int) (int, int) {
+	if start < 0 {
+		start = 0
+	}
+	if end < 0 {
+		end = 0
+	}
+	if start > n {
+		start = n
+	}
+	if end > n {
+		end = n
+	}
+	if start > end {
+		start, end = end, start
+	}
+	return start, end
+}
+
+func (m *Model) composeReplace(msg ChatComposeReplace) {
+	if !m.ChatCompose.CanSend {
+		return
+	}
+	m.nowMs = msg.Now
+	runes := []rune(m.ChatCompose.Text)
+	lo, hi := clampRange(msg.Start, msg.End, len(runes))
+	ins := []rune(msg.Text)
+	out := make([]rune, 0, len(runes)-(hi-lo)+len(ins))
+	out = append(out, runes[:lo]...)
+	out = append(out, ins...)
+	out = append(out, runes[hi:]...)
+	m.ChatCompose.WordSelActive = false
+	m.ChatCompose.BlockSelActive = false
+	m.composeEdit(string(out), lo+len(ins))
 }
 
 func (m *Model) composeTyped(msg ChatComposeTyped) {

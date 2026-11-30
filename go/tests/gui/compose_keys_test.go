@@ -91,8 +91,11 @@ func TestComposeEditMsg(t *testing.T) {
 	if got := ComposeEditMsg(key.EditEvent{Text: "äner"}, 1000); got != (ChatComposeTyped{Text: "äner", Now: 1000}) {
 		t.Fatalf("unicode edit = %#v, want typed äner", got)
 	}
-	if got := ComposeEditMsg(key.EditEvent{Range: key.Range{Start: 0, End: 2}, Text: "x"}, 1000); got != nil {
-		t.Fatalf("ranged IME edit = %#v, want nil until the IME front", got)
+	if got := ComposeEditMsg(key.EditEvent{Range: key.Range{Start: 0, End: 2}, Text: "x"}, 1000); got != (ChatComposeReplace{Start: 0, End: 2, Text: "x", Now: 1000}) {
+		t.Fatalf("ranged IME edit = %#v, want ChatComposeReplace{Start: 0, End: 2, Text: x}", got)
+	}
+	if got := ComposeEditMsg(key.EditEvent{Range: key.Range{Start: 1, End: 4}, Text: ""}, 1000); got != (ChatComposeReplace{Start: 1, End: 4, Text: "", Now: 1000}) {
+		t.Fatalf("ranged IME deletion = %#v, want ChatComposeReplace{Start: 1, End: 4, Text: empty}", got)
 	}
 	if got := ComposeEditMsg(key.EditEvent{}, 1000); got != nil {
 		t.Fatalf("empty edit = %#v, want nil", got)

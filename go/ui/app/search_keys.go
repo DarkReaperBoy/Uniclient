@@ -19,14 +19,14 @@ func SearchKeyMsg(e key.Event, now int) Msg {
 }
 
 func SearchEditMsg(e key.EditEvent, now int) Msg {
+	if e.Range.Start != 0 || e.Range.End != 0 {
+		return SearchReplace{Start: e.Range.Start, End: e.Range.End, Text: e.Text, Now: now}
+	}
 	if e.Text == "" {
 		return nil
 	}
 	if e.Text == "\n" || e.Text == "\r" {
 		return nil
 	}
-	if e.Range.Start == 0 && e.Range.End == 0 {
-		return SearchTyped{Text: e.Text, Now: now}
-	}
-	return nil
+	return SearchTyped{Text: e.Text, Now: now}
 }

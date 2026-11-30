@@ -640,6 +640,9 @@ func Update(m Model, msg Msg) (Model, Cmd) {
 	case ChatComposeTyped:
 		m.composeTyped(msg)
 		return m, nil
+	case ChatComposeReplace:
+		m.composeReplace(msg)
+		return m, nil
 	case ChatComposeSubmitted:
 		m.nowMs = msg.Now
 		return m, m.composeSubmittedCmd()
@@ -650,6 +653,9 @@ func Update(m Model, msg Msg) (Model, Cmd) {
 		return m, nil
 	case SearchTyped:
 		m.searchTyped(msg)
+		return m, nil
+	case SearchReplace:
+		m.searchReplace(msg)
 		return m, nil
 	case SearchBackspace:
 		m.searchBackspace(msg)
