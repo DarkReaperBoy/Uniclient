@@ -19,6 +19,9 @@ type MenuView struct {
 	CoverStatus     string
 	FooterName      string
 	FooterVersion   string
+	AddRowLabel     string
+	AddHover        bool
+	AddRowRipple    tokens.Ripple
 }
 
 const menuAccountIconBox = 24
@@ -42,4 +45,29 @@ func MenuRowY(i int) int {
 
 func MenuSeparatorY(rowCount int) int {
 	return MenuRowY(rowCount) + tokens.MainMenuSkip
+}
+
+func MenuAddRowY(height int) int {
+	return height - tokens.MainMenuFooterHeightMin - tokens.MainMenuAccountRowHeight
+}
+
+func MenuAddRowRect(height int) Rect {
+	y := MenuAddRowY(height)
+	return Rect{X: 0, Y: y, W: tokens.MainMenuWidth, H: tokens.MainMenuAccountRowHeight}
+}
+
+func MenuAddIconBox(height int) Rect {
+	full := MenuAccountUserpicFullSize()
+	y := MenuAddRowY(height)
+	return Rect{X: MenuAccountUserpicLeft(), Y: y + (tokens.MainMenuAccountRowHeight-full)/2, W: full, H: full}
+}
+
+func MenuAddLabelRect(height int) Rect {
+	y := MenuAddRowY(height)
+	return Rect{
+		X: tokens.MainMenuButtonPadLeft,
+		Y: y,
+		W: tokens.MainMenuWidth - tokens.MainMenuButtonPadLeft - tokens.MainMenuButtonPadRight,
+		H: tokens.MainMenuAccountRowHeight,
+	}
 }

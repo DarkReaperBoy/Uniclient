@@ -48,7 +48,7 @@ func (m Model) MenuVisible() bool {
 }
 
 func (m Model) MenuActive() bool {
-	return m.Menu.Anim || m.MenuToggleRipple != (tokens.RippleState{})
+	return m.Menu.Anim || m.MenuToggleRipple != (tokens.RippleState{}) || m.MenuAddRipple != (tokens.RippleState{})
 }
 
 func (m Model) MenuPressRoute(x, y int) (scrim, eat bool) {

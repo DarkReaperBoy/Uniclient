@@ -30,14 +30,14 @@ const wheelScrollScale = 1 << 30
 
 const engineEventQueueDepth = 256
 
-func Run(eng *engine.Engine) error {
+func Run(eng *engine.Engine, platforms []string) error {
 	w := new(gioapp.Window)
 	w.Option(
 		gioapp.Size(unit.Dp(tokens.WindowDefaultWidth), unit.Dp(tokens.WindowDefaultHeight)),
 		gioapp.MinSize(unit.Dp(tokens.WindowMinWidth), unit.Dp(tokens.WindowMinHeight)),
 	)
 	msgs := make(chan app.Msg, msgQueueDepth)
-	appModel := app.InitialModel().WithPort(appport.For(eng))
+	appModel := app.InitialModel().WithPort(appport.For(eng)).WithPlatforms(platforms)
 	painter := render.NewPainter()
 	chatPainter := chatrender.NewChatPainter()
 	events := make(chan []byte, engineEventQueueDepth)
@@ -125,6 +125,7 @@ func Run(eng *engine.Engine) error {
 				stk.Pop()
 			}
 			painter.PaintMenu(gtx, scene.Menu, material.SchemeFor(material.Light))
+			painter.PaintAddPicker(gtx, scene.AddPicker, material.SchemeFor(material.Light))
 			if !appModel.Running {
 				w.Perform(system.ActionClose)
 			}
@@ -156,10 +157,27 @@ func routeInput(gtx layout.Context, tag *render.InputArea, metric unit.Metric, m
 		if !ok {
 			continue
 		}
+		if model.AddPickerOpen() {
+			if e.Kind == pointer.Press {
+				x, y := pxToDp(metric, e.Position.X), pxToDp(metric, e.Position.Y)
+				now := int(time.Now().UnixMilli())
+				action := model.AddPickerActionAt(x, y)
+				if action == "close" {
+					handle(app.AddPickerClosed{Now: now})
+				} else if action != "" {
+					handle(app.AddPickerRowPressed{Platform: action, Now: now})
+				}
+			}
+			continue
+		}
 		switch e.Kind {
 		case pointer.Press:
 			x, y := pxToDp(metric, e.Position.X), pxToDp(metric, e.Position.Y)
 			now := int(time.Now().UnixMilli())
+			if model.MenuAddHitAt(x, y) {
+				handle(app.MenuAddPressed{X: x, Y: y, Now: now})
+				continue
+			}
 			if scrim, eat := model.MenuPressRoute(x, y); scrim || eat {
 				if scrim {
 					handle(app.MenuScrimPressed{Now: now})
@@ -231,6 +249,19 @@ func routeChatInput(gtx layout.Context, tag *chatrender.InputArea, metric unit.M
 		}
 		e, ok := ev.(pointer.Event)
 		if !ok {
+			continue
+		}
+		if model.AddPickerOpen() {
+			if e.Kind == pointer.Press {
+				x, y := pxToDp(metric, e.Position.X), pxToDp(metric, e.Position.Y)
+				now := int(time.Now().UnixMilli())
+				action := model.AddPickerActionAt(x, y)
+				if action == "close" {
+					handle(app.AddPickerClosed{Now: now})
+				} else if action != "" {
+					handle(app.AddPickerRowPressed{Platform: action, Now: now})
+				}
+			}
 			continue
 		}
 		switch e.Kind {

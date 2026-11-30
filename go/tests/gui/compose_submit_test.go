@@ -15,6 +15,8 @@ type submitPort struct {
 	sent []string
 }
 
+func (p *submitPort) AddAccount(platform string) bool { return true }
+
 func (p *submitPort) Messages(accountID, chatID string, limit int) ([]WireMessage, bool) {
 	return nil, true
 }

@@ -39,7 +39,7 @@ func main() {
 	}()
 
 	if *gui {
-		if err := window.Run(eng); err != nil {
+		if err := window.Run(eng, bootstrap.SupportedPlatforms()); err != nil {
 			log.Fatalf("gui: %v", err)
 		}
 		return

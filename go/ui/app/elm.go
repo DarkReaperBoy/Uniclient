@@ -326,6 +326,11 @@ type Model struct {
 	MenuTogglePress   bool
 	MenuToggleHover   bool
 	MenuToggleRipple  tokens.RippleState
+	MenuAddPress      bool
+	MenuAddHover      bool
+	MenuAddRipple     tokens.RippleState
+	AddPicker         AddPickerState
+	platformLabels    []PlatformInfo
 	Dialogs           dialogs.List
 	DialogsScroll     dialogs.Viewport
 	DialogsTouch      TouchDrag
@@ -441,6 +446,35 @@ func Update(m Model, msg Msg) (Model, Cmd) {
 	case DialogsHeaderPressed:
 		m.pressDialogsHeader(msg)
 		return m, nil
+	case MenuAddPressed:
+		m.pressMenuAddRow(msg)
+		return m, nil
+	case AddPickerRowPressed:
+		if m.AddPicker.PendingPlatform != "" {
+			return m, nil
+		}
+		platform := msg.Platform
+		m.nowMs = msg.Now
+		m.AddPicker = AddPickerState{Open: true, PendingPlatform: platform}
+		p := m.port
+		return m, func() Msg {
+			ok := false
+			if p != nil {
+				ok = p.AddAccount(platform)
+			}
+			return AddAccountCompleted{Platform: platform, OK: ok}
+		}
+	case AddPickerClosed:
+		m.nowMs = msg.Now
+		m.AddPicker = AddPickerState{}
+		return m, nil
+	case AddAccountCompleted:
+		if msg.OK {
+			m.AddPicker = AddPickerState{}
+			return m, nil
+		}
+		m.AddPicker = AddPickerState{Open: true, Error: "Could not add account"}
+		return m, nil
 	case EngineEventMsg:
 		return m.applyEngineEvent(msg.Data)
 	case DialogsDragged:
@@ -452,6 +486,7 @@ func Update(m Model, msg Msg) (Model, Cmd) {
 	case DialogsLeft:
 		m.DialogsHover = false
 		m.MenuToggleHover = false
+		m.MenuAddHover = false
 		return m, nil
 	case DialogsPressCanceled:
 		m.DialogsBar = BarDrag{}
@@ -462,6 +497,8 @@ func Update(m Model, msg Msg) (Model, Cmd) {
 		m.DialogsRipple = tokens.RippleState{}
 		m.MenuTogglePress = false
 		m.MenuToggleRipple = tokens.RippleState{}
+		m.MenuAddPress = false
+		m.MenuAddRipple = tokens.RippleState{}
 		return m, nil
 	case MenuScrimPressed:
 		m.nowMs = msg.Now
@@ -474,6 +511,7 @@ func Update(m Model, msg Msg) (Model, Cmd) {
 		m.dialogsRippleTick(msg.Now)
 		m.menuTick(msg.Now)
 		m.menuToggleRippleTick(msg.Now)
+		m.menuAddRippleTick(msg.Now)
 		m.searchBlinkTick(msg.Now)
 		cmd := m.searchGlobalTick(msg.Now)
 		if cmd == nil {
@@ -757,6 +795,13 @@ func (m *Model) dragDialogs(msg DialogsDragged) Model {
 	if !msg.Touch {
 		m.DialogsHover = m.dialogsToUpHitAt(msg.X, msg.Y)
 		m.MenuToggleHover = !m.MenuVisible() && dialogs.HeaderToggleHit(m.Columns().Dialogs, msg.X, msg.Y+tokens.TopBarHeight)
+		if m.MenuVisible() {
+			r := dialogs.MenuAddRowRect(m.Height)
+			yabs := msg.Y + tokens.TopBarHeight
+			m.MenuAddHover = msg.X >= r.X && msg.X < r.X+r.W && yabs >= r.Y && yabs < r.Y+r.H
+		} else {
+			m.MenuAddHover = false
+		}
 	}
 	if m.DialogsBar.Dragging {
 		dy := msg.Y - m.DialogsBar.LastY
@@ -816,6 +861,10 @@ func (m *Model) releaseDialogs(msg DialogsReleased) {
 	m.DialogsBar = BarDrag{}
 	if m.MenuTogglePress {
 		m.releaseMenuToggle(msg.X, msg.Y+tokens.TopBarHeight, msg.Now)
+		return
+	}
+	if m.MenuAddPress {
+		m.releaseMenuAddRow(msg.X, msg.Y+tokens.TopBarHeight, msg.Now)
 		return
 	}
 	if m.DialogsToUpPress {
@@ -1763,6 +1812,7 @@ type Scene struct {
 	Dialogs    dialogs.Pane
 	Menu       dialogs.MenuView
 	Chat       history.ChatPane
+	AddPicker  dialogs.AddPickerView
 }
 
 func View(m Model) Scene {
@@ -1812,5 +1862,6 @@ func View(m Model) Scene {
 			s.Dialogs.EmptyText = AddAccountPrompt
 		}
 	}
+	s.AddPicker = m.AddPickerProjection()
 	return s
 }

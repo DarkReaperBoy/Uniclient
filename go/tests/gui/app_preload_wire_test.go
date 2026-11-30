@@ -16,6 +16,8 @@ type pagedPort struct {
 	beforeCalls []int64
 }
 
+func (p *pagedPort) AddAccount(platform string) bool { return true }
+
 func (p *pagedPort) Messages(accountID, chatID string, limit int) ([]WireMessage, bool) {
 	p.newestLimit = limit
 	if len(p.msgs) <= limit {

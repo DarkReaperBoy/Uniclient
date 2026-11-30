@@ -91,3 +91,8 @@ func globalRowPreview(c engine.ChatInfo) string {
 	}
 	return "ID: " + c.ChatID
 }
+
+func (p chatPort) AddAccount(platform string) bool {
+	_, err := p.eng.AddAccount(platform, false)
+	return err == nil
+}

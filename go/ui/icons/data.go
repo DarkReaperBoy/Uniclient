@@ -464,3 +464,15 @@ var dialogsMenuGlyph = Glyph{
 	},
 }
 var DialogsMenu = Icon{Glyph: dialogsMenuGlyph, Cell: Cell{W: 24, H: 24, X: 8, Y: 8}}
+var menuAddGlyph = Glyph{
+	W: 24, H: 24,
+	Paths: [][]Vertex{
+		{
+			{10, 4}, {14, 4}, {14, 20}, {10, 20},
+		},
+		{
+			{4, 10}, {20, 10}, {20, 14}, {4, 14},
+		},
+	},
+}
+var MenuAdd = Icon{Glyph: menuAddGlyph, Cell: Cell{W: 24, H: 24, X: 8, Y: 8}}

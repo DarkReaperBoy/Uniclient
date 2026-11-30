@@ -56,6 +56,7 @@ type ChatPort interface {
 	MessagesBefore(accountID, chatID string, beforeMs int64, limit int) ([]WireMessage, bool)
 	Send(accountID, chatID, text string) bool
 	SearchGlobalChats(accountID, query string) ([]dialogs.Entry, bool)
+	AddAccount(platform string) bool
 }
 
 type SearchGlobalLoaded struct {

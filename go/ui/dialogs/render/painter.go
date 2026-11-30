@@ -388,6 +388,7 @@ func (p *Painter) PaintMenu(gtx layout.Context, menu dialogs.MenuView, sch mater
 	p.paintMenuCover(gtx, menu, sch)
 	p.paintMenuRows(gtx, menu, sch)
 	p.paintMenuFooter(gtx, menu, sch)
+	p.paintMenuAddRow(gtx, menu, sch)
 	clipRect.Pop()
 	stk.Pop()
 }
@@ -937,4 +938,59 @@ func initials(name string) string {
 		}
 	}
 	return string(out)
+}
+
+func (p *Painter) paintMenuAddRow(gtx layout.Context, menu dialogs.MenuView, sch material.Scheme) {
+	if menu.Height <= 0 {
+		return
+	}
+	box := dialogs.MenuAddIconBox(menu.Height)
+	hasState := menu.AddHover || (menu.AddRowRipple.Alpha > 0 && menu.AddRowRipple.Radius > 0)
+	if hasState {
+		defer clip.UniformRRect(pxRect(gtx, box), 0).Push(gtx.Ops).Pop()
+		if menu.AddHover {
+			paint.Fill(gtx.Ops, withAlpha(sch.OnSurfaceVariant, tokens.StateLayerHoverAlpha))
+		}
+		if menu.AddRowRipple.Alpha > 0 && menu.AddRowRipple.Radius > 0 {
+			r := menu.AddRowRipple
+			cx := box.X + r.OriginX
+			cy := box.Y + r.OriginY
+			fillCircle(gtx, dialogs.Rect{
+				X: cx - r.Radius,
+				Y: cy - r.Radius,
+				W: 2 * r.Radius,
+				H: 2 * r.Radius,
+			}, withAlpha(sch.OnSurfaceVariant, tokens.StateLayerRippleAlpha*r.Alpha))
+		}
+	}
+	if menu.AddRowLabel != "" {
+		p.paintMenuText(gtx, dialogs.MenuAddLabelRect(menu.Height), fontSemibold, menu.AddRowLabel, sch.OnSurface)
+	}
+	fillGlyph(gtx, box.X, box.Y, icons.MenuAdd, sch.OnSurfaceVariant)
+}
+
+func (p *Painter) PaintAddPicker(gtx layout.Context, view dialogs.AddPickerView, sch material.Scheme) {
+	if !view.Open || view.W <= 0 {
+		return
+	}
+	win := dialogs.Rect{X: 0, Y: 0, W: view.WinW, H: view.WinH}
+	fillRRect(gtx, win, 0, withAlpha(sch.Scrim, tokens.MainMenuScrimAlpha))
+	card := dialogs.Rect{X: view.X, Y: view.Y, W: view.W, H: view.H}
+	fillRRect(gtx, card, 12, sch.SurfaceContainerHigh)
+	if view.Title != "" {
+		p.paintMenuText(gtx, view.TitleRect(), fontSemibold, view.Title, sch.OnSurfaceVariant)
+	}
+	fillRRect(gtx, view.DividerRect(), 0, withAlpha(sch.OutlineVariant, 1))
+	closeBox := view.CloseButtonRect()
+	p.paintMenuText(gtx, closeBox, fontRegular, "Close", sch.OnSurfaceVariant)
+	for _, row := range view.Rows {
+		if row.Label != "" {
+			r := dialogs.Rect{X: row.Rect.X + 20, Y: row.Rect.Y, W: row.Rect.W - 40, H: row.Rect.H}
+			p.paintMenuText(gtx, r, fontSemibold, row.Label, sch.OnSurface)
+		}
+	}
+	errRect := view.ErrorRect()
+	if view.Error != "" && errRect.H > 0 {
+		p.paintMenuTextTop(gtx, errRect, fontRegular, view.Error, sch.Error)
+	}
 }
