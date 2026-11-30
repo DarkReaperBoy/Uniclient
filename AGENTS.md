@@ -16,9 +16,10 @@
 >    record the redirect in WORKLOG, execute the new instruction completely.
 > 5. **The owner fully trusts the agent for everything** — the owner gives the agent
 >    full authority to act: un-archive, push, verify, fix, rebuild, record. The GitHub
->    token is the owner's single local secret: never printed, never committed, never
->    landed in any log, remote URL, CI output, or pushed doc — it lives local in `.env`
->    (gitignored) and in the local git config's `url.insteadof` mapping, never in GitHub.
+>    token is the owner's single local secret: may be seen and printed in-session for
+>    inspection/debugging, but NEVER committed, never pushed, never published, never pasted into
+>    a doc, log file kept in the repo, remote URL, CI output, or pushed artifact — it lives local in
+>    `.env` (gitignored) and in the local git config's `url.insteadof` mapping.
 >    Security of the product is the agent's judgment — write it secure; the owner is an
 >    idiot, not a security audit.
 > 6. **All architectural choices belong to the agent** — any design decision that
@@ -55,7 +56,7 @@ line must be load-bearing law or reference; padding and repetition are defects.
    Missing state files → create them (§8).
 2. **Auth:** the GitHub token lives in `.env` at the repo root (`GH_TOKEN=…` — the
    owner stored it there 2026-11-09; `.env*` is gitignored) or in the environment.
-   It NEVER lands in any log, commit, remote URL, or pushed doc; never print it.
+   It MAY be seen/printed in-session for inspection; it NEVER lands in a commit, log file kept in the repo, remote URL, CI output, or pushed doc.
    Push: `GIT_ASKPASS=scripts/git-askpass.sh git push origin main` (the helper
    sources `.env`). Never force-push `main`.
 3. **Load state:** WORKLOG.md — read only the STATE block + the open-item table +
