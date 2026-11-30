@@ -6,11 +6,11 @@ terse (did / evidence / next). History lives in git if ever needed.
 
 ## STATE
 
-- front: W-1 stage 2 — the Add Account button + backend picker + appport.AddAccount wire (backend first, then GUI)
-- next: build the Add Account affordance + picker + appport wire; gate (unit + driven)
+- front: W-1 stage 2 — Add Account affordance landed in two commits; next is the driven GUI journey (Xvfb leg needs a real desktop stack, not available locally)
+- next: re-verify the Msg-sequence flow against the engine event path end-to-end (unit only here); Xvfb/Puppeteer return with the desktop GUI shipped (§6.7); owner installs the APK (N-1)
 - owner-waiting: N-1 — install the uniclient-android APK artifact (build 42622715804) on a device and report
-- last-gate: pushed (c8c4d9e5..6eb8cdc2..7990f91a + 261071a1 to main); doc-only AGENTS.md change; comment ban clean
-- unverified: full `go test ./tests/...` aborted before results this session — NOT verified; native build + boot -events verified
+- last-gate: gui suite green (`go test ./tests/gui/` PASS) + bootstrap suite green; comment ban clean; pure UI builds/vets clean; native build not local — CI handles it
+- unverified: native window build + driven journey NOT done locally (no pkg-config/X11 stack, no libolm headers in sandbox) — do not claim GUI works
 ## Open items
 
 | ID | where | what | evidence | next step |
@@ -22,6 +22,13 @@ terse (did / evidence / next). History lives in git if ever needed.
 | D-1 | ui/history corner button | hover/over + ripple landed (session 418 atomics 1+3) | session 418 gates | replyReturn branch + loadedAtBottom==false state return ride the reply/pagination fronts |
 | D-2 | ui/history unread-things buttons | read-marking absent for mentions/reactions after a jump (reference hides it server-driven); mentionsClick media-read branch deferred (no media model) | history_view_corner_buttons.cpp 147-190, 288-345 | returns with engine unread-things events + the media pass |
 | D-4 | window keys | Enter/Return submit, Up/Down scroll 20dp, PageUp/Down 200dp landed (session 413 atomic 2); CanSend on open | history_widget.cpp 9276-9349 + qabstractslider defaults | IME EditEvents + SelectionCmd/SnippetCmd = the mobile/IME front; window-front key routing |
+
+## Session 421 — W-1 stage 2: engine event on add + Add Account affordance (2026-11-11)
+
+- did: engine `AddAccount` now emits an `account_list` event after creation (commit 07326bab — red→green verified in bootstrap suite); then the full GUI surface: new menu drawer footer row (icon + label pinned to MainMenuAccountRowHeight/Footer min height, hover+ripple parity with toggle) opens a centered platform picker card (440dp, Close button, rows from SupportedPlatforms() — native product platforms for desktop builds, web-only set on js via bootstrap factory). New files go/ui/dialogs/addpicker.go + go/ui/app/add_account.go + icons MenuAdd asset + app wiring (Update cases, View projection, MenuPane fields, tick clock extension) and window routing through routeInput AND routeChatInput overlay guard; chatport gains AddAccount(platform string) bool, backed by the engine event path.
+- evidence: gui suite `ok uniclient/tests/gui` (all PASS incl. 7 new tests pinning press→ripple origin, release→drawer-close+picker-open, outside-release keeps drawer, geometry pins, hit regions, port success close, failure stays open with error — replay of failed test via fakePort addOk=false); bootstrap suite ok 0.968s for the account_list emit; pure UI builds + vet clean; comment ban clean (400 files, 55 directive lines kept); pushes b7ad867e..07326bab then 44862429 to main.
+- unverified: native window build and a driven GUI journey are NOT done locally — no pkg-config/X11 headers or libolm in this sandbox (CI build handles it per AGENTS §7); unit tests prove state machines only, not rendering pixels. The js sibling already live-verifies (session 406); N-1 android APK still owner-waiting.
+- next: W-1 stage 3 = the Xvfb/Puppeteer driven leg when the desktop GUI ships; H-2 stays parked.
 
 ## Session 420 — unarchive + push the law landed (2026-11-11)
 
