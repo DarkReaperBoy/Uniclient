@@ -73,40 +73,6 @@ jobs:
           GOMEMLIMIT: 900MiB
           GOGC: "30"
 
-  nix:
-    name: Nix flake gate (nix run github:…)
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v27
-        with:
-          nix_path: nixpkgs=channel:nixos-unstable
-      - name: flake.nix version must match the release tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          want="${GITHUB_REF_NAME#v}"
-          have=$(sed -n 's/^[[:space:]]*version = "\([^"]*\)";/\1/p' flake.nix)
-          if [ "$want" != "$have" ]; then
-            echo "flake.nix version=$have but releasing v$want — bump version in flake.nix first"
-            exit 1
-          fi
-      - name: README command shape — lockless `nix run`
-        # No flake.lock in the repo (owner rule, gitignored): this is the
-        # exact no-lock/no-write path `nix run github:… --no-write-lock-file`
-        # takes on the owner's machine — build + `uniclient -h` smoke in one.
-        run: |
-          set +e
-          nix run --no-write-lock-file . -- -h
-          rc=$?
-          set -e
-          case "$rc" in
-            0|2) echo "smoke OK (exit $rc)" ;;
-            *) echo "nix run failed (exit $rc)"; exit 1 ;;
-          esac
-      - name: nix build .#uniclient (packages.default)
-        run: nix build .#uniclient -L
-
   cross-builds:
     name: Cross-builds (windows + js/wasm)
     runs-on: ubuntu-latest

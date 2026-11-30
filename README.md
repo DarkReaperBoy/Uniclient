@@ -17,16 +17,13 @@ yet is hidden, not faked. See `AGENTS.md` for the project constitution.
 ## Run it
 
 Binaries land on the [Releases](https://github.com/DarkReaperBoy/Uniclient/releases)
-page for every release tag (all marked pre-release for now):
+page for every manual build — each one is labeled **pre-release** with a
+unix-clock tag (prototype labeling, not ordinary semver) whose notes list
+what was done in git (recent main commits):
 
-- **Linux** (amd64/arm64) — `uniclient-linux-<arch>`. On NixOS use the flake
-  instead: `nix run github:DarkReaperBoy/Uniclient --no-write-lock-file`
-  (the repo ships no `flake.lock` on purpose — inputs stay dynamic — and a
-  remote flake checkout is read-only, so the flag lets nix resolve the
-  inputs in memory instead of failing on a lock write; release binaries are
-  built against glibc CI runners and won't start under Nix's loader — the
-  flake is the supported path there).
+- **Linux** (amd64) — `uniclient-linux-amd64`.
 - **Windows** — `uniclient-windows-amd64.exe` (pure Go, no runtime deps).
+- **Android** — `uniclient.apk`.
 
 Headless engine host usage:
 
@@ -35,10 +32,11 @@ uniclient -dir ~/.uniclient -password <vault-password> [-events]
 ```
 
 `Ctrl-C` / `SIGTERM` shuts the engine down cleanly. The Android APK, the
-Linux/Windows binaries, and the web (WASM) build are produced by CI: every
-code push to `main` uploads them as workflow artifacts (the "Build"
-workflow — the freshest binaries between releases), and the web build is
-live at
+Linux/Windows binaries, and the web (WASM) build are produced by CI — every
+manual run of the "Build" workflow (GitHub → Actions → Build → Run
+workflow; never per push or tag) creates a pre-release on Releases and
+uploads the three non-web artifacts as assets (the freshest builds between
+manual runs), while the latest WASM shell deploys to gh-pages:
 <https://darkreaperboy.github.io/Uniclient/> — those no-argv platforms
 default to the mid-rebuild GUI: the page boots the engine and paints the
 app frame — dialogs pane with its search field over a distinct list surface

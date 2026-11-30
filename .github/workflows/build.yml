@@ -1,18 +1,13 @@
-# Uniclient build pipeline — the CI artifact builder.
-# Runs on every code push to main (+ v* tags + dispatch), parallel jobs,
-# ZERO tests (testing is verify.yml/release.yml work — never in build).
-#   web      js/wasm + CI-generated shell -> orphan gh-pages + gz/br kit
-#   android  gogio arm64 APK (GUI default — no-argv platform)
-#   linux    amd64 + arm64 binaries (cgo: Gio client libs)
-#   windows  amd64 exe (pure Go)
+# Uniclient build pipeline — manual builds only (owner order 2026-11-12).
+# Runs on workflow_dispatch only — never per push, never per tag.
+# Targets: windows amd64, linux amd64, android arm64 APK, js/wasm web shell.
+# Every run produces a PRE-RELEASE with a unix-clock tag; the latest
+# wasm goes to gh-pages (the public web app); the other binaries are
+# release assets, labeled pre-release, notes = what was done in git.
 
 name: Build
 
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-    paths: ["go/**", ".github/workflows/build.yml"]
   workflow_dispatch:
 
 permissions:
@@ -124,8 +119,6 @@ jobs:
                 if (detail !== undefined) $("detail").textContent = detail;
               }
 
-              // Same-version boot: the wasm lives in the Cache API keyed by the
-              // build version — zero network, works offline.
               function haveCaches() { return typeof caches !== "undefined"; }
               async function cachedWasm() {
                 if (!haveCaches()) return null;
@@ -148,8 +141,6 @@ jobs:
                 } catch (e) {}
               }
 
-              // Streamed download: real bytes, live speed over a ~1.5 s window,
-              // ETA from the window speed. no-store: the Cache API is the cache.
               async function downloadWasm() {
                 var resp = await fetch(WASM_URL, { cache: "no-store" });
                 if (!resp.ok) throw new Error("HTTP " + resp.status);
@@ -194,7 +185,6 @@ jobs:
                 return s;
               }
 
-              // Stale shell vs fresh wasm after a deploy: reload once, cache-busted.
               function reloadOnceFresh() {
                 try {
                   if (sessionStorage.getItem(RETRY_KEY)) return false;
@@ -204,7 +194,6 @@ jobs:
                 return true;
               }
 
-              // Telegram in-app browser / Mini App: bridge lazily, theme the HUD.
               function telegramBridge() {
                 if (!/Telegram/i.test(navigator.userAgent)) return;
                 var s = document.createElement("script");
@@ -230,7 +219,6 @@ jobs:
                 document.head.appendChild(s);
               }
 
-              // Engine stdout/stderr (wasm_exec pipes them to console) -> HUD.
               function mirrorConsoleToDetail() {
                 var orig = {
                   log: console.log, error: console.error,
@@ -369,7 +357,6 @@ jobs:
           path: web-kit
           if-no-files-found: error
       - name: Deploy to gh-pages (orphan branch)
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         run: |
           cd web-build
           git init -q
@@ -378,6 +365,66 @@ jobs:
           git add -A
           git commit -qm "Web build for ${{ github.ref_name }} (${{ github.sha }})"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:gh-pages
+
+  linux:
+    name: Linux amd64
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gio client libs (cgo shims, AGENTS.md §7)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libxcursor-dev libxfixes-dev libegl-dev libwayland-dev libvulkan-dev libxcb1-dev libxrender-dev libx11-xcb-dev
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go/go.sum
+      - name: Build
+        run: |
+          cd go
+          CGO_ENABLED=1 go build -p 1 -tags goolm -trimpath -ldflags "-s -w" \
+            -o ../dist/uniclient-linux-amd64 ./cmd/uniclient
+        env:
+          GOMEMLIMIT: 900MiB
+          GOGC: "30"
+      - name: Compress (UPX)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq upx-ucl
+          upx --best --lzma dist/uniclient-linux-amd64 \
+            || echo "upx failed — keeping uncompressed"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uniclient-linux-amd64
+          path: dist/uniclient-linux-amd64
+          if-no-files-found: error
+
+  windows:
+    name: Windows amd64
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go/go.sum
+      - name: Build (pure Go)
+        run: |
+          cd go
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -p 1 -tags goolm \
+            -trimpath -ldflags "-s -w" -o ../dist/uniclient-windows-amd64.exe ./cmd/uniclient
+        env:
+          GOMEMLIMIT: 900MiB
+          GOGC: "30"
+      - name: Compress (UPX)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq upx-ucl
+          upx --best --lzma dist/uniclient-windows-amd64.exe \
+            || echo "upx failed — keeping uncompressed"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uniclient-windows-amd64
+          path: dist/uniclient-windows-amd64.exe
+          if-no-files-found: error
 
   android:
     name: Android arm64 (APK)
@@ -417,60 +464,47 @@ jobs:
           path: dist/uniclient.apk
           if-no-files-found: error
 
-  linux:
-    name: Linux ${{ matrix.arch }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-latest
-          - arch: arm64
-            runner: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@v4
-      - name: Gio client libs (cgo shims, AGENTS.md §7)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libxcursor-dev libxfixes-dev libegl-dev libwayland-dev libvulkan-dev libxcb1-dev libxrender-dev libx11-xcb-dev
-      - uses: actions/setup-go@v5
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: go/go.sum
-      - name: Build
-        run: |
-          cd go
-          CGO_ENABLED=1 go build -p 1 -tags goolm -trimpath -ldflags "-s -w" \
-            -o ../dist/uniclient-linux-${{ matrix.arch }} ./cmd/uniclient
-        env:
-          GOMEMLIMIT: 900MiB
-          GOGC: "30"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: uniclient-linux-${{ matrix.arch }}
-          path: dist/uniclient-linux-${{ matrix.arch }}
-          if-no-files-found: error
-
-  windows:
-    name: Windows amd64
+  release:
+    name: Publish pre-release (unix clock)
+    needs: [linux, windows, android]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
         with:
-          go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: go/go.sum
-      - name: Build (pure Go)
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > checksums.txt && ls -la
+      - name: Unix clock tag + git notes
+        id: meta
         run: |
-          cd go
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -p 1 -tags goolm \
-            -trimpath -ldflags "-s -w" -o ../dist/uniclient-windows-amd64.exe ./cmd/uniclient
-        env:
-          GOMEMLIMIT: 900MiB
-          GOGC: "30"
-      - uses: actions/upload-artifact@v4
+          set -euo pipefail
+          TAG="v$(date +%s)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          {
+            echo 'Built at ' "$(date -u +'%Y-%m-%d %H:%M UTC')" "· ref ${GITHUB_SHA::12} · branch ${GITHUB_REF_NAME}"
+            echo ''
+            echo 'Prototype pre-release — manual CI run with a unix-clock tag. NOT an ordinary version release.'
+            echo ''
+            echo 'What you did in git (recent main commits, most recent first):'
+            git log --pretty=format:'- [%h] %s (%an · %ar)' -n 20
+          } > /tmp/body.md
+          { echo 'body<<B'; cat /tmp/body.md; echo 'B'; } >> "$GITHUB_OUTPUT"
+      - name: Publish pre-release
+        uses: softprops/action-gh-release@v2
         with:
-          name: uniclient-windows-amd64
-          path: dist/uniclient-windows-amd64.exe
-          if-no-files-found: error
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Uniclient ${{ steps.meta.outputs.tag }}
+          draft: false
+          prerelease: true
+          generate_release_notes: false
+          files: |
+            dist/uniclient-linux-amd64
+            dist/uniclient-windows-amd64.exe
+            dist/uniclient.apk
+            dist/checksums.txt
+          body: ${{ steps.meta.outputs.body }}
