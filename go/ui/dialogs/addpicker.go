@@ -12,28 +12,28 @@ type AddPickerRowView struct {
 }
 
 type AddPickerView struct {
-	Open   bool
-	WinW   int
-	WinH   int
-	X      int
-	Y      int
-	W      int
-	H      int
-	Title  string
-	Error  string
-	Rows   []AddPickerRowView
+	Open  bool
+	WinW  int
+	WinH  int
+	X     int
+	Y     int
+	W     int
+	H     int
+	Title string
+	Error string
+	Rows  []AddPickerRowView
 }
 
 const (
-	AddPickerCardWidth = 440
-	AddPickerSideMargin = 24
-	AddPickerPadTop    = 14
-	AddPickerTitleHeight = 26
-	AddPickerDividerGap = 10
+	AddPickerCardWidth     = 440
+	AddPickerSideMargin    = 24
+	AddPickerPadTop        = 14
+	AddPickerTitleHeight   = 26
+	AddPickerDividerGap    = 10
 	AddPickerDividerToRows = 8
-	AddPickerRowHeight  = 44
-	AddPickerErrorH     = 26
-	AddPickerPadBottom  = 12
+	AddPickerRowHeight     = 44
+	AddPickerErrorH        = 26
+	AddPickerPadBottom     = 12
 )
 
 func ComputeAddPicker(winW, winH int, rows []AddPickerRowInput, hasError bool) AddPickerView {

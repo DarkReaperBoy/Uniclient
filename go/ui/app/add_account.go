@@ -8,7 +8,7 @@ import (
 )
 
 const AddAccountRowLabel = "Add account"
-const AddPickerTitle      = "Add an account"
+const AddPickerTitle = "Add an account"
 
 type PlatformInfo struct {
 	ID    string
@@ -16,15 +16,15 @@ type PlatformInfo struct {
 }
 
 var platformDisplayNames map[string]string = map[string]string{
-	"telegram":   "Telegram",
-	"matrix":     "Matrix",
-	"irc":        "IRC",
-	"xmpp":       "XMPP",
-	"github":     "GitHub",
-	"bale":       "Bale",
-	"deltachat":  "Delta Chat",
-	"teamspeak":  "TeamSpeak",
-	"mumble":     "Mumble",
+	"telegram":  "Telegram",
+	"matrix":    "Matrix",
+	"irc":       "IRC",
+	"xmpp":      "XMPP",
+	"github":    "GitHub",
+	"bale":      "Bale",
+	"deltachat": "Delta Chat",
+	"teamspeak": "TeamSpeak",
+	"mumble":    "Mumble",
 }
 
 func BuildPlatforms(ids []string) []PlatformInfo {

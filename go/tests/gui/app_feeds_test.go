@@ -15,13 +15,13 @@ import (
 )
 
 type fakeChatPort struct {
-	msgs         []WireMessage
-	ok           bool
-	addOk        bool
+	msgs          []WireMessage
+	ok            bool
+	addOk         bool
 	addedPlatform string
-	account      string
-	chat         string
-	limit        int
+	account       string
+	chat          string
+	limit         int
 }
 
 func (p *fakeChatPort) AddAccount(platform string) bool {
