@@ -41,6 +41,9 @@ never a separate look; no paid anything, on any axis. Until the owner orders the
 build, the shipped binary is the headless engine host. The cores and the engine are
 the product.
 
+## Standing owner goal (durable mandate — read first every session)
+The whole program must work end-to-end: an AyuGram Desktop clone built on **Gio from its source code as primary basis** — pure Go, no premium bullshit, free/open assets only; cores addable/swappable/removable via config and the UI, never hardcoded into boot or rendering paths. Make it **work → right → fast** — correctness verified through the real interface before speed claims; tested across every session (gates green each session, journeys cited by real output or honestly parked UNVERIFIED). Every session resumes per §0 from WORKLOG STATE with this goal in mind — do not ask the owner for mid-session prompts; stop cleanly at the ~75% context cutoff (STATE rewrite + push + yield) or when nothing workable remains; never declare done prematurely — open items re-listed with status, unverified journeys marked OPEN/UNVERIFIED.
+
 This file is **law + reference only** — history and session state live in WORKLOG.md,
 never here. If the code contradicts anything here, the code wins: fix this file in the
 same commit. No line ceiling (owner, 2026-11-06) — but never verbose either: every
