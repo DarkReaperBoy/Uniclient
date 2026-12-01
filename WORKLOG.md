@@ -6,10 +6,11 @@ terse (did / evidence / next). History lives in git if ever needed.
 
 ## STATE
 
-- front: native desktop stack + headless browser screenshot remain OPEN/UNVERIFIED (never claimed done); this session landed two atomic commits — (1) gofmt alignment lint fix for three drifted files from session 421; (2) ranged IME EditEvents now route through the real replace path in both composer and search fields (ChatComposeReplace/SearchReplace), with journey tests pinning clamped ranges, inverted swaps, stale flags cleared, byte cursor consistency
-- last-gate: quick gate GREEN scoped after both commits (engine+gui vet/tests + gio cgo legs per AGENTS no-root note; windows vet local substitute green); gui suite ok 0.037s; gofmt clean; comment ban clean
-- next: mobile/IME front continues with SelectionCmd/SnippetCmd key routing (D-4 open); native desktop stack + headless browser keep riding OPEN across sessions; driven GUI journey parked on real desktop stack (H-2)
-- blocked: N-1 — android APK install (no device/emulator in this sandbox): OPEN, never NEEDS_OWNER; web leg still failed at paint time — UNVERIFIED
+- front: docs/activation path — bare `/goal do agents.md` resume rule added to AGENTS mandate block (item 8) with the prior uncommitted normalization committed alongside it (same concern, one atomic change); owner went away after this turn — no further work started this session
+- last-gate: comment ban clean (go files=401 changed=0 comments_dropped=0 directive_lines_kept=55); markdown only touched — quick gate "no Go packages changed since origin/main — trivially green"
+- next: mobile/IME front continues with SelectionCmd/SnippetCmd key routing (D-4 open) when the owner returns; native desktop stack + headless browser keep riding OPEN across sessions; driven GUI journey parked on real desktop stack (H-2)
+- blocked: N-1 android APK install (no device/emulator in this sandbox): OPEN, never NEEDS_OWNER; web leg failed at paint time UNVERIFIED; native desktop stack still blocked locally; no live push claimed yet — recorded below honestly after the push attempt
+- pick order (this session): reported instruction = standing endless goal / `/goal` activation directive → red gate green (quick check above) → topmost open item W-1 rides parked on the same desktop-stack blocker as H-2 → current front = D-4 SelectionCmd/SnippetCmd routing
 
 ## Open items
 
@@ -22,6 +23,12 @@ terse (did / evidence / next). History lives in git if ever needed.
 | D-1 | ui/history corner button | hover/over + ripple landed (session 418 atomics 1+3) | session 418 gates | replyReturn branch + loadedAtBottom==false state return ride the reply/pagination fronts |
 | D-2 | ui/history unread-things buttons | read-marking absent for mentions/reactions after a jump (reference hides it server-driven); mentionsClick media-read branch deferred (no media model) | history_view_corner_buttons.cpp 147-190, 288-345 | returns with engine unread-things events + the media pass |
 | D-4 | window keys | Enter/Return submit, Up/Down scroll, PageUp/Down landed (session 413 atomic 2); CanSend on open; ranged IME EditEvents now route through the real replace path for composer+search field (session 432 — non-zero Range → ChatComposeReplace/SearchReplace; clamped ranges, inverted swaps, stale flags cleared, byte cursor consistent) | session 432 commits 2d9bd5be + 4ec82930; gui suite ok 0.037s | remaining mobile/IME front: SelectionCmd/SnippetCmd key routing; driven GUI journey still parked pending desktop stack (H-2) |
+
+## Session 434 — AGENTS.md bare /goal activation path recorded (2026-12-01)
+
+- did: owner request to make `/goal do agents.md` (or any equivalent continuation command) a working resume path next time — added item 8 to the mandate block of AGENTS.md (bare `/goal …` = standing redirect → boot per §0 from WORKLOG STATE → run the endless loop as items 2–3 describe, no other prompt required) plus committed alongside it the pending uncommitted formatting normalization (indented code block in the token-extraction snippet, blank lines before headings, list indentation in §7 deleted-forever + §8 CI split + URL kept on §6 item 8 source reference) that had been left in the working tree since session 433 — same docs concern, one atomic change
+- evidence: file diffs cited inline above; strip_comments.py --check output `go files=401 changed=0 comments_dropped=0 directive_lines_kept=55` / `comment check clean`; scripts/gate.sh quick output `no Go packages changed since origin/main — trivially green`; git pull this session succeeded (`From https://github.com/DarkReaperBoy/Uniclient * branch main -> FETCH_HEAD / Already up to date`); no journey claimed done or later — GUI build remains OPEN pending native desktop stack exactly as recorded earlier, headless browser likewise UNVERIFIED
+- next: owner went away after the update; do not spin silently past budget — yield cleanly. On resume, continue from STATE line above: mobile/IME front with SelectionCmd/SnippetCmd key routing (D-4 open); keep W-1/N-1/H-2 parked with evidence each session; push result for this turn's commit is recorded verbatim in the follow-up micro-commit after the push attempt (never claim a push landed without output)
 
 ## Session 433 — AyuGram source-code basis + endless autonomous-goal clarification (2026-11-30)
 

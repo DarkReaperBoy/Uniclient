@@ -1,6 +1,7 @@
 # AGENTS.md — Uniclient
 
 > **AUTONOMOUS EXECUTION MANDATE — read first.**
+>
 > 1. There is no one left who waits for approval — never ask anything. Decide every
 >    technical, architectural or confirmation question yourself, log the call in WORKLOG,
 >    proceed. A roadblock is tracked in WORKLOG open items with the tool that would do the job
@@ -25,6 +26,7 @@
 >    made by the agent, recorded in WORKLOG, and executed; no question may be recorded as blocked on a person who does not exist. If blocked, find the tool that would do the job, record it in WORKLOG open items with evidence + next step, and keep going on other fronts until it resolves.
 > 7. **Owner approval is not required at any step** — continue, verify, fix, rebuild
 >    in-flight; never wait for a yes, never stop at a green step.
+> 8. **Resume by bare activation** — `/goal do agents.md` (or any equivalent continuation command) is the owner's standing redirect: boot per §0 from WORKLOG STATE and run the endless loop exactly as items 2–3 describe — no other prompt required; nothing is ever deferred waiting on the owner.
 
 Uniclient is one pure-Go, cross-platform (PC / mobile / web), multi-backend messenger:
 one frontend over many chat and voice backends — Telegram, Matrix, IRC, GitHub, XMPP,
@@ -53,9 +55,9 @@ line must be load-bearing law or reference; padding and repetition are defects.
 2. **Auth:** the GitHub token lives in `.env` at the repo root (`GH_TOKEN=…` — gitignored), in the environment, or in the local git config's `url.insteadof` mapping (fallback when `.env` is absent). It MAY be seen/printed in-session for inspection; it NEVER lands in a commit, log file kept in the repo, remote URL, CI output, or pushed doc.
    Push: `GIT_ASKPASS=scripts/git-askpass.sh git push origin main` (the helper sources `.env` and answers git's credential prompts). Never force-push `main`.
    The sandbox has no `gh` CLI — use the token directly via REST instead of copy-paste, without printing it anywhere: extract it into a shell variable from the local git config mapping and call api.github.com inline with Bearer auth, e.g.
-     TOKEN=$(git config --get-regexp '^url\.' | head -1 | cut -d= -f1 \
-         | sed -E 's|^url\.https://[^:]+:||; s|@github\.com/.*$||')
-     curl -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/DarkReaperBoy/Uniclient/actions/runs?per_page=3
+   TOKEN=$(git config --get-regexp '^url\.' | head -1 | cut -d= -f1 \
+   | sed -E 's|^url\.https://[^:]+:||; s|@github\.com/.*$||')
+   curl -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/DarkReaperBoy/Uniclient/actions/runs?per_page=3
    Never echo the variable, never write it into any file or WORKLOG entry, never put it in a remote URL. `gh`-class calls (list runs, get jobs/logs, dispatch workflows) are all covered this way — that is the documented path for the sandbox.
 3. **Load state:** WORKLOG.md — read only the STATE block + the open-item table +
    the CURRENT front's newest entry (not the whole file; git holds the archive).
@@ -234,6 +236,7 @@ Not optional, not delegable to the unit suite.
    proof); if it truly cannot be verified, say so honestly — "not verified", never "works", never "blocked".
 7. **Scenario-complete unit tests** for what a journey cannot reach: zero/one/many,
    nil/empty/malformed/oversize, boundaries, rapid repeats, interrupt, offline.
+
 ## 5. Tests live in `go/tests/` — black-box, always
 
 1. **Production packages contain zero `_test.go` files.** Unit tests live in
@@ -306,7 +309,7 @@ priority, desktop look first).
    full, oversize} × every breakpoint × every theme × {mouse, keyboard, touch}, plus
    resize/back/refresh mid-action, double-submit, and rapid repeats; visual golden
    tests pin layout parity against the §6.8 table.
-8. **The 1:1 mapping method (source-first, measured where possible, never eyeballed):** derive layout and behavior from the reference's source code first; capture px→dp numbers by running the free AyuGram Desktop release at a known scale factor — every window, pane, menu, dialog, and list; extract the **geometry table** (px→dp: default/min window sizes, pane widths + collapse thresholds, row heights, bubble metrics, menu trees with item order/separators/shortcuts, dialog/sheet sizes, paddings, type/icon sizes, animation timings). The table lands as a pinned Go tokens file — the code IS the
+8. **The 1:1 mapping method (source-first, measured where possible, never eyeballed):** derive layout and behavior from the reference's source code first (https://github.com/AyuGram/AyuGramDesktop); capture px→dp numbers by running the free AyuGram Desktop release at a known scale factor — every window, pane, menu, dialog, and list; extract the **geometry table** (px→dp: default/min window sizes, pane widths + collapse thresholds, row heights, bubble metrics, menu trees with item order/separators/shortcuts, dialog/sheet sizes, paddings, type/icon sizes, animation timings). The table lands as a pinned Go tokens file — the code IS the
    table — with measurement provenance in the WORKLOG entry that built it (§10: no
    new doc files); the Gio layout reads it verbatim; golden overlay diffs keep the
    tree pinned to it. **Zero code copying** — the reference is GPLv3 C++/Qt, this is
@@ -360,9 +363,10 @@ every RPC deadline-bounded (`rpcGuard`).
 
 **Deleted forever — never resurrect:** `go/gui/` + the gui-only media cluster
 (`lottie`, `h264vid`, `vp9anim`, `webm`, `vcodec`, `qrscan`), `go/bridge/`, `go/proto/`
-+ root `proto/`, `go/cmd/web|bridge|cli`, `scripts/smoke/*.mjs`, `cores/demo.go` + the
-`-demo` flag, `scripts/web-test/` (returns rebuilt for the new GUI). The UI calls the
-engine in-process — no IPC, no second binary.
+
+- root `proto/`, `go/cmd/web|bridge|cli`, `scripts/smoke/*.mjs`, `cores/demo.go` + the
+  `-demo` flag, `scripts/web-test/` (returns rebuilt for the new GUI). The UI calls the
+  engine in-process — no IPC, no second binary.
 
 ## 8. Release, web deploy, CI
 
@@ -373,16 +377,16 @@ engine in-process — no IPC, no second binary.
   prototype labeling, never ordinary semver; release notes are filled with what was
   done in git (recent main commits); prerelease: true always until the owner flips it.
 - Non-web artifacts → release assets (`uniclient-linux-amd64` + `uniclient-windows-amd64.exe`
-  + `uniclient.apk` + `checksums.txt`); the latest WASM shell deploys to gh-pages on every
-  run and serves at https://darkreaperboy.github.io/Uniclient/. Artifacts while headless:
-  no tarballs.
+  - `uniclient.apk` + `checksums.txt`); the latest WASM shell deploys to gh-pages on every
+    run and serves at https://darkreaperboy.github.io/Uniclient/. Artifacts while headless:
+    no tarballs.
 - Binaries stay small: `-trimpath -ldflags "-s -w"`, UPX `--best --lzma` for executables
   (skip .wasm/.apk — UPX failure never fails the build; APK is an uncompressed signed zip);
   wasm via precompressed gzip+brotli self-host kit download.
 - Linux users install the released binary from GitHub Releases — the source build path and
   the nix path were removed 2026-11-12 (no vendorHash lockfile, no CI commits to flake files).
 - `verify.yml` = the dispatch gate (unchanged): comment ban + gofmt + vet + test + race
-  + headless smoke + cross-builds (windows exe + js/wasm compile check). No nix leg anymore.
+  - headless smoke + cross-builds (windows exe + js/wasm compile check). No nix leg anymore.
 
 ## 9. Testing rules & the verification ladder
 
