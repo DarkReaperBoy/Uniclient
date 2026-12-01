@@ -16,13 +16,14 @@ type ProxyConfig struct {
 }
 
 type AppConfig struct {
-	Theme           string  `json:"theme"`
-	AccentColor     string  `json:"accent_color"`
-	FontScale       float64 `json:"font_scale"`
-	Language        string  `json:"language"`
-	TranslateTarget string  `json:"translate_target,omitempty"`
-	FontPath        string  `json:"font_path,omitempty"`
-	MonoFontPath    string  `json:"mono_font_path,omitempty"`
+	Theme            string   `json:"theme"`
+	AccentColor      string   `json:"accent_color"`
+	FontScale        float64  `json:"font_scale"`
+	Language         string   `json:"language"`
+	EnabledPlatforms []string `json:"enabled_platforms,omitempty"`
+	TranslateTarget  string   `json:"translate_target,omitempty"`
+	FontPath         string   `json:"font_path,omitempty"`
+	MonoFontPath     string   `json:"mono_font_path,omitempty"`
 
 	MediaVolume *float64 `json:"media_volume,omitempty"`
 

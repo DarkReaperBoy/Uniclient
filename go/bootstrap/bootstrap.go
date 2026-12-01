@@ -24,7 +24,25 @@ var productPlatforms = []string{
 }
 
 func SupportedPlatforms() []string {
-	return append([]string(nil), buildPlatforms()...)
+	registry := buildPlatforms()
+	if eng == nil {
+		return append([]string(nil), registry...)
+	}
+	cfg := eng.Vault().Config()
+	if cfg == nil || len(cfg.EnabledPlatforms) == 0 {
+		return append([]string(nil), registry...)
+	}
+	enabled := make(map[string]bool, len(cfg.EnabledPlatforms))
+	for _, p := range cfg.EnabledPlatforms {
+		enabled[p] = true
+	}
+	out := make([]string, 0, len(registry))
+	for _, p := range registry {
+		if enabled[p] {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 func Init(configDir, cacheDir, downloadDir, vaultPassword string, onEvent func([]byte)) (*engine.Engine, error) {
@@ -40,12 +58,12 @@ func Init(configDir, cacheDir, downloadDir, vaultPassword string, onEvent func([
 
 	setCoreFactory(e, vault)
 
-	supported := make(map[string]bool, len(productPlatforms))
-	for _, p := range productPlatforms {
-		supported[p] = true
+	supportedSet := make(map[string]bool, len(SupportedPlatforms()))
+	for _, p := range SupportedPlatforms() {
+		supportedSet[p] = true
 	}
 	for _, acc := range e.ListAccounts() {
-		if !supported[acc.Platform] {
+		if !supportedSet[acc.Platform] {
 			log.Printf("[bootstrap] removing account %s: platform %q is no longer supported", acc.ID, acc.Platform)
 			if err := e.RemoveAccount(acc.ID); err != nil {
 				log.Printf("[bootstrap] remove account %s: %v", acc.ID, err)

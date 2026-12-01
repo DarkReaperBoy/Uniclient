@@ -148,6 +148,9 @@ func (e *Engine) ListAccounts() []AccountInfo {
 }
 
 func (e *Engine) AddAccount(platform string, testMode bool) (string, error) {
+	if !e.platformEnabled(platform) {
+		return "", fmt.Errorf("platform %q is disabled", platform)
+	}
 	id := generateAccountID(platform)
 	now := time.Now().UnixMilli()
 
@@ -372,6 +375,19 @@ func (e *Engine) GetAccountCore(accountID string) cores.Core {
 		return nil
 	}
 	return acc.Core
+}
+
+func (e *Engine) platformEnabled(platform string) bool {
+	cfg := e.vault.Config()
+	if cfg == nil || len(cfg.EnabledPlatforms) == 0 {
+		return true
+	}
+	for _, p := range cfg.EnabledPlatforms {
+		if p == platform {
+			return true
+		}
+	}
+	return false
 }
 
 func (e *Engine) AccountCapabilities(accountID string) []string {
