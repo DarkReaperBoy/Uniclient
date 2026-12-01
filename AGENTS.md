@@ -10,7 +10,7 @@
 > 2. **"continue" = §0 Boot, then the atomic loop (§3) back-to-back** — chain cycles
 >    until context grows heavy (~75%), rewrite STATE, push, yield cleanly.
 > 3. A finished front, an empty open-items list, a green release — none of that is a
->    stop. Work endlessly: take the next item or open the next front.
+>    stop. Work endlessly: take the next item or open the next front. An active standing goal keeps this going across compaction and session boundaries without waiting for prompts — resume each session per §0 from WORKLOG STATE; the only stops are the ~75% cutoff (STATE rewrite + push + clean yield) and true blockers tracked as OPEN items with evidence + tool path. Never declare done before touched tiers are green and journeys verified or honestly marked OPEN/UNVERIFIED.
 > 4. **An owner redirect overrides every standing plan instantly:** drop the old plan,
 >    record the redirect in WORKLOG, execute the new instruction completely.
 > 5. **The owner fully trusts the agent for everything** — the owner gives the agent
@@ -32,8 +32,7 @@ Delta Chat, Bale, TeamSpeak, Mumble — each added and switched as easily as an 
 
 **Direction (owner, 2026-11-06 — supersedes the 2026-11-01 reference mandate):**
 the old GUI was **removed entirely** and is being **rebuilt from scratch** on **Gio**
-(§6). Design law: **AyuGram Desktop is the layout reference, mapped 1:1** (window
-sizes, pane geometry, menu trees, spacing) under a **Material Design skin**, **fully
+(§6). Design law: **AyuGram Desktop's source code is the primary basis for the rebuilt GUI** — read it first; layout/behavior replicated 1:1 (window sizes, pane geometry, menu trees, spacing), measured where possible, never copied verbatim, never guessed from screenshots alone — under a **Material Design skin**, **fully
 tested with every scenario considered, polished with zero jank**; mobile adapts the
 desktop design (Telegram Android is NOT a reference); web is the same app in WASM,
 never a separate look; no paid anything, on any axis. Until the owner orders the
@@ -307,12 +306,7 @@ priority, desktop look first).
    full, oversize} × every breakpoint × every theme × {mouse, keyboard, touch}, plus
    resize/back/refresh mid-action, double-submit, and rapid repeats; visual golden
    tests pin layout parity against the §6.8 table.
-8. **The 1:1 mapping method (measured, never eyeballed):** run the free AyuGram
-   Desktop release at a known scale factor; capture every window, pane, menu, dialog,
-   and list; extract the **geometry table** (px→dp: default/min window sizes, pane
-   widths + collapse thresholds, row heights, bubble metrics, menu trees with item
-   order/separators/shortcuts, dialog/sheet sizes, paddings, type/icon sizes,
-   animation timings). The table lands as a pinned Go tokens file — the code IS the
+8. **The 1:1 mapping method (source-first, measured where possible, never eyeballed):** derive layout and behavior from the reference's source code first; capture px→dp numbers by running the free AyuGram Desktop release at a known scale factor — every window, pane, menu, dialog, and list; extract the **geometry table** (px→dp: default/min window sizes, pane widths + collapse thresholds, row heights, bubble metrics, menu trees with item order/separators/shortcuts, dialog/sheet sizes, paddings, type/icon sizes, animation timings). The table lands as a pinned Go tokens file — the code IS the
    table — with measurement provenance in the WORKLOG entry that built it (§10: no
    new doc files); the Gio layout reads it verbatim; golden overlay diffs keep the
    tree pinned to it. **Zero code copying** — the reference is GPLv3 C++/Qt, this is
